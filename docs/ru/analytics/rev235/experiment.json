@@ -1,6 +1,6 @@
 {
   "task": "REV235",
-  "status": "campaign_live_d7_rechecked_waiting_for_d14",
+  "status": "campaign_measurement_concluded",
   "planning_version": "1.0.9",
   "promoted_release": "1.0.8+178",
   "primary_locale": "uk",
@@ -174,13 +174,13 @@
         "2026-11-15",
         "2026-11-21"
       ],
-      "recorded_date": "2026-11-27",
+      "recorded_date": "2026-12-01",
       "windows_page_views": 4,
       "windows_installs": null,
       "windows_installs_reported": 0,
       "windows_installs_semantics": "Overview reports zero for the selected seven-day window, but the detailed installs chart has no rows. The independently observed daily install total remains unknown.",
       "windows_store_page_views": 4,
-      "windows_sessions_opt_in": null,
+      "windows_sessions_opt_in": 0,
       "search_clicks": 2,
       "search_impressions": 22,
       "campaign_page_views": null,
@@ -228,12 +228,24 @@
             "2026-11-15",
             "2026-11-21"
           ],
-          "observed": null,
-          "observed_days": 0,
-          "latest_available_date": "2026-10-31",
+          "observed": [
+            "2026-11-15",
+            "2026-11-21"
+          ],
+          "observed_days": 7,
+          "latest_available_date": "2026-11-28",
           "timezone": null,
-          "status": "No data available for requested window; zero overview tile is not accepted as a measured zero.",
-          "recorded_date": "2026-11-27"
+          "recorded_date": "2026-12-01",
+          "sessions_by_day": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "method": "D7 subset of the actual D14 daily Usage rows read on December 1; each of the seven observed dates reports zero."
         }
       },
       "search": {
@@ -290,9 +302,10 @@
         "qa_installs_during_collection": 0,
         "aggregate_qa_exclusion": "No public campaign visits or installs were performed for this collection. Aggregate reports cannot identify all owner or other QA traffic; no independent-user count is claimed.",
         "feedback_scope": "No reader feedback gathered or solicited in this checkpoint.",
-        "repeat": "Microsoft Store rechecked on November 27. Views now cover seven days; Usage and campaign rows remain unavailable. Search Console was already complete and was not re-read."
+        "repeat": "Microsoft Store rechecked on November 27. Views now cover seven days; Usage and campaign rows remain unavailable. Search Console was already complete and was not re-read.",
+        "usage_followup": "On December 1, seven explicit zero rows for November 15-21 were observed in the complete D14 Usage table. Prior missing-usage snapshots are preserved."
       },
-      "conclusion": "Insufficient evidence to attribute traffic or installs to the Ukrainian page. Four Store views now cover all seven days, but the installs detail, CID and Usage remain unavailable. Preserve the reported zero separately. Remaining checks are deferred to the existing D14 checkpoint without daily polling.",
+      "conclusion": "Four Store views across seven days, zero installs reported without detail, and two search clicks to the homepage do not establish an effect from the Ukrainian page. D7 Usage is now measured as zero across seven explicit daily rows. CID, first reading and reading retention remain unknown.",
       "measurement_history": [
         {
           "checkpoint": "D7",
@@ -417,24 +430,377 @@
             "feedback_scope": "No reader feedback gathered or solicited in this checkpoint."
           },
           "conclusion": "Insufficient evidence to attribute traffic or installs to the Ukrainian page. Partial Store data, absent CID and unavailable Usage prevent a campaign-effect claim. D14 decision remains pending."
+        },
+        {
+          "checkpoint": "D7",
+          "status": "partial",
+          "window": [
+            "2026-11-15",
+            "2026-11-21"
+          ],
+          "recorded_date": "2026-11-27",
+          "windows_page_views": 4,
+          "windows_installs": null,
+          "windows_installs_reported": 0,
+          "windows_installs_semantics": "Overview reports zero for the selected seven-day window, but the detailed installs chart has no rows. The independently observed daily install total remains unknown.",
+          "windows_store_page_views": 4,
+          "windows_sessions_opt_in": null,
+          "search_clicks": 2,
+          "search_impressions": 22,
+          "campaign_page_views": null,
+          "campaign_installs": null,
+          "first_reading": null,
+          "returning_user_days": null,
+          "reading_cohort_d7": null,
+          "feedback": null,
+          "windows": {
+            "acquisitions": {
+              "requested": [
+                "2026-11-15",
+                "2026-11-21"
+              ],
+              "observed": [
+                "2026-11-15",
+                "2026-11-21"
+              ],
+              "observed_days": 7,
+              "missing_dates": [],
+              "timezone": null,
+              "views_by_day": [
+                1,
+                0,
+                1,
+                1,
+                0,
+                0,
+                1
+              ],
+              "installs_by_day": null,
+              "installs_detail_status": "No data available",
+              "source_rows": [
+                {
+                  "source": "Microsoft Store in Windows",
+                  "page_views": 4
+                }
+              ],
+              "external_url_page_views": null,
+              "campaign_status": "No rows in either installs or page views; absent CID is not treated as zero.",
+              "recorded_date": "2026-11-27"
+            },
+            "usage": {
+              "requested": [
+                "2026-11-15",
+                "2026-11-21"
+              ],
+              "observed": null,
+              "observed_days": 0,
+              "latest_available_date": "2026-10-31",
+              "timezone": null,
+              "status": "No data available for requested window; zero overview tile is not accepted as a measured zero.",
+              "recorded_date": "2026-11-27"
+            }
+          },
+          "search": {
+            "requested": [
+              "2026-11-15",
+              "2026-11-21"
+            ],
+            "observed": [
+              "2026-11-15",
+              "2026-11-21"
+            ],
+            "observed_days": 7,
+            "timezone": "America/Los_Angeles",
+            "clicks_by_day": [
+              0,
+              0,
+              1,
+              0,
+              0,
+              1,
+              0
+            ],
+            "impressions_by_day": [
+              1,
+              3,
+              2,
+              2,
+              3,
+              8,
+              3
+            ],
+            "scope": "Domain-wide text Web search",
+            "page_rows": [
+              {
+                "url": "https://www.revelation.website/",
+                "clicks": 2,
+                "impressions": 22
+              }
+            ],
+            "disclosed_query_rows": [
+              {
+                "query": "revelation website",
+                "clicks": 2,
+                "impressions": 6
+              }
+            ],
+            "campaign_landing_page_row": null,
+            "recorded_date": "2026-11-24"
+          },
+          "collection": {
+            "method": "Authorized Partner Center and Search Console browser reports; AI11 through MCP",
+            "original_scheduled_run": "Ended by restoring the chat title without collecting metrics; recovered in the same chat on November 24.",
+            "qa_campaign_clicks_during_collection": 0,
+            "qa_installs_during_collection": 0,
+            "aggregate_qa_exclusion": "No public campaign visits or installs were performed for this collection. Aggregate reports cannot identify all owner or other QA traffic; no independent-user count is claimed.",
+            "feedback_scope": "No reader feedback gathered or solicited in this checkpoint.",
+            "repeat": "Microsoft Store rechecked on November 27. Views now cover seven days; Usage and campaign rows remain unavailable. Search Console was already complete and was not re-read."
+          },
+          "conclusion": "Insufficient evidence to attribute traffic or installs to the Ukrainian page. Four Store views now cover all seven days, but the installs detail, CID and Usage remain unavailable. Preserve the reported zero separately. Remaining checks are deferred to the existing D14 checkpoint without daily polling."
         }
       ]
     },
     {
       "checkpoint": "D14",
-      "status": "scheduled",
+      "status": "finalized_with_known_limitations",
       "window": [
         "2026-11-15",
         "2026-11-28"
       ],
-      "windows_page_views": null,
+      "windows_page_views": 5,
       "windows_installs": null,
       "campaign_page_views": null,
       "campaign_installs": null,
       "first_reading": null,
       "returning_user_days": null,
       "reading_cohort_d7": null,
-      "feedback": null
+      "feedback": null,
+      "attempted_date": "2026-12-01",
+      "windows_store_page_views": 5,
+      "windows_sessions_opt_in": 1,
+      "search_clicks": 3,
+      "search_impressions": 47,
+      "source_coverage": {
+        "acquisitions": {
+          "requested": [
+            "2026-11-15",
+            "2026-11-28"
+          ],
+          "observed": [
+            "2026-11-15",
+            "2026-11-27"
+          ],
+          "observed_days": 13,
+          "missing_dates": [
+            "2026-11-28"
+          ],
+          "timezone": null,
+          "status": "partial"
+        },
+        "campaign_conversion": {
+          "requested": [
+            "2026-11-15",
+            "2026-11-28"
+          ],
+          "observed": null,
+          "observed_days": null,
+          "status": "no_campaign_rows_in_installs_or_page_views"
+        },
+        "usage": {
+          "requested": [
+            "2026-11-15",
+            "2026-11-28"
+          ],
+          "observed": [
+            "2026-11-15",
+            "2026-11-28"
+          ],
+          "observed_days": 14,
+          "timezone": null,
+          "status": "recorded"
+        },
+        "search_console": {
+          "requested": [
+            "2026-11-15",
+            "2026-11-28"
+          ],
+          "observed": [
+            "2026-11-15",
+            "2026-11-28"
+          ],
+          "observed_days": 14,
+          "timezone": "America/Los_Angeles",
+          "status": "recorded"
+        }
+      },
+      "collection_attempts": [
+        {
+          "date": "2026-12-01",
+          "started_at_utc": "2026-12-01T12:00:21.465Z",
+          "ai11": "Authenticated connection, project/version/task reads and in_progress revision 28 verified. Grant expires December 4; renewal was not needed.",
+          "browser": "CUA initially listed Chrome extension profile Oleh, but creating an owned tab timed out; after reset no browsers were returned. Official Chrome Plugin bootstrap also returned an empty browser list twice.",
+          "diagnostics": {
+            "chrome_running": true,
+            "extension_installed": true,
+            "extension_enabled": true,
+            "native_host_manifest_correct": true
+          },
+          "cause": "Transport/availability failure observed for this chat. A settings change by the owner, admission denial, website outage or missing report days was not established.",
+          "qa_campaign_clicks": 0,
+          "qa_installs": 0,
+          "remaining": "Collect all D14 reports and recheck D7 Usage, installs detail and CID. No new metrics were obtained."
+        },
+        {
+          "date": "2026-12-01",
+          "method": "Windows Computer Use via @oai/sky, explicitly authorized by the owner after Chrome Plugin connection recovery failed.",
+          "result": "Acquisitions 5 views / 13 days, reported installs 0 with no detail; Usage 1 session / 14 days; Search 3 clicks and 47 impressions / 14 days; CID no rows.",
+          "ownership": "Only the owned REV235 Chrome group was used. The task tab was closed and Windows input ended afterward.",
+          "qa_campaign_clicks": 0,
+          "qa_installs": 0,
+          "remaining": "At collection time one acquisition day (November 28) was missing. The proposed December 2 retry was subsequently cancelled when the owner requested finalization using existing data."
+        }
+      ],
+      "conclusion": "Final approximate measurement: no demonstrated effect attributable to the Ukrainian page or video. Five Store views over 13 observed days are below the original 40-view target, zero installs are reported in the overview against a target of three, all three search clicks land on the homepage, and the one Usage session is not an attributable reading. Do not scale or allocate advertising budget on this evidence. Keep the approved informational materials. Further promotion belongs to REV177 after the complete studies of chapters 1-3 and separate publication approval. Collection ends with the available data; no further checks are planned.",
+      "recorded_date": "2026-12-01",
+      "windows_installs_reported": 0,
+      "windows_installs_semantics": "Overview reports zero in the selected D14 window; installs detail has no rows. Acquisition page-view days cover November 15-27 only. Full D14 installs remain unknown.",
+      "windows": {
+        "acquisitions": {
+          "requested": [
+            "2026-11-15",
+            "2026-11-28"
+          ],
+          "observed": [
+            "2026-11-15",
+            "2026-11-27"
+          ],
+          "observed_days": 13,
+          "missing_dates": [
+            "2026-11-28"
+          ],
+          "timezone": null,
+          "views_by_day": [
+            1,
+            0,
+            1,
+            1,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0
+          ],
+          "installs_by_day": null,
+          "installs_detail_status": "No data available",
+          "source_rows": [
+            {
+              "source": "Microsoft Store in Windows",
+              "page_views": 5
+            }
+          ],
+          "campaign_status": "No rows in either installs or page views; absent CID is unknown, not zero."
+        },
+        "usage": {
+          "requested": [
+            "2026-11-15",
+            "2026-11-28"
+          ],
+          "observed": [
+            "2026-11-15",
+            "2026-11-28"
+          ],
+          "observed_days": 14,
+          "timezone": null,
+          "sessions_by_day": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          "scope": "Opt-in Windows telemetry; one session on November 28, not an attributable reading event."
+        }
+      },
+      "search": {
+        "requested": [
+          "2026-11-15",
+          "2026-11-28"
+        ],
+        "observed": [
+          "2026-11-15",
+          "2026-11-28"
+        ],
+        "observed_days": 14,
+        "timezone": "America/Los_Angeles",
+        "clicks_by_day": [
+          0,
+          0,
+          1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0
+        ],
+        "impressions_by_day": [
+          1,
+          3,
+          2,
+          2,
+          3,
+          8,
+          3,
+          0,
+          4,
+          2,
+          1,
+          12,
+          3,
+          3
+        ],
+        "page_rows": [
+          {
+            "url": "https://www.revelation.website/",
+            "clicks": 3,
+            "impressions": 47
+          }
+        ],
+        "campaign_landing_page_row": null,
+        "scope": "Domain-wide text Web search; all 14 daily rows checked across both pages."
+      },
+      "finalized_date": "2026-12-01",
+      "finalization": {
+        "scope": "Conclude the approximate measurement and reports using existing data; cancel further source checks and waiting for the missing day, as explicitly requested.",
+        "missing_acquisitions_day": "2026-11-28",
+        "unknowns_preserved": [
+          "Detailed installs",
+          "Campaign CID attribution",
+          "First reading",
+          "Reader retention",
+          "Reader feedback"
+        ],
+        "additional_collection_required": false,
+        "decision": "Do not scale this experiment on the available evidence."
+      }
     }
   ],
   "decision_rules": {
@@ -460,8 +826,12 @@
       "status": "completed_deleted"
     },
     "D14": {
-      "run_at": "2026-12-01T12:00:00+01:00",
-      "automation_id": "rev235-d14"
+      "automation_id": "rev235-d14",
+      "original_run_at": "2026-12-01T12:00:00+01:00",
+      "status": "deleted_on_owner_request_after_approximate_finalization",
+      "cancelled_retry_date": "2026-12-02",
+      "deleted_date": "2026-12-01",
+      "reason": "No further measurements requested; conclude on the existing data."
     }
   },
   "completed_dependencies": [
@@ -475,5 +845,16 @@
     "cold_deep_link": "passed_in_REV236_after_pre_release_redirect",
     "advertised_entry": "home_then_menu_Bible",
     "published_reading_path": "verified_in_REV237"
+  },
+  "final_decision": {
+    "date": "2026-12-01",
+    "result": "insufficient_evidence_of_campaign_growth",
+    "action": "Do not scale or spend on this experiment; keep existing approved materials; continue future promotion planning in REV177.",
+    "source_coverage": {
+      "store_acquisitions_days": 13,
+      "usage_days": 14,
+      "search_console_days": 14
+    },
+    "future_measurements_planned": false
   }
 }
