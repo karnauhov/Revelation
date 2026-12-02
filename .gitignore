@@ -36,6 +36,9 @@ migrate_working_dir/
 .pub-cache/
 .pub/
 /build/
+/coverage/lcov.info
+/coverage/lcov_*.info
+/task-reports/
 /third_party/flutter_inappwebview_windows/pubspec.lock
 **/.gradle/
 

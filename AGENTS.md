@@ -68,6 +68,12 @@ Write both public readings for Christians across traditions and for people encou
 
 ## Working Rules
 
+### Local storage cleanup
+
+- Use the shared AI11 **Локальные проекты** manual preview. Install Revelation's reviewed rules from the adjacent checkout with `python ../ai11/tools/local_release/cli.py install-cleanup-rules --project Revelation --apply`. The Windows catalogue has additional identity-bound rules for the finished REV322 and REV329 acceptance runs.
+- Clean reproducible Flutter, Dart, Gradle and platform build outputs and exact accepted-run caches. Retain the Bible module and content tool trees, research sources and models, issue inventories, working databases, task handoffs, AVD user disks, local environment and signing files, SDKs and unfinished release recovery.
+- Put completed task PDFs, video reports and their production intermediates selected for local removal in `task-reports/completed/<code>/final/` and `task-reports/completed/<code>/scratch/`. Use the separate reviewed report rule. Check completion and material needed for later tasks, verify copies to retain and update links before removing a linked local file. For older mixed folders, review and transfer exact report files only. Preserve research PDFs, other source media and working reports.
+
 - Before creating or changing a screen, dialog, panel or widget, consult the [UI audit](docs/ru/design/audit.md) and [component catalogue](docs/ru/design/components.md). Reuse the existing component or extend its documented variant. Record the reason for a feature-specific exception.
 - Use the documented [colour roles](docs/ru/design/color.md), [text roles](docs/ru/design/typography.md), spacing, shape and interaction states. Add a new reusable role or component to the catalogue in the same change as its implementation. Keep manuscript pixels, annotation coordinates and print styles in their respective domains.
 - Validate new UI with long localized labels, large text, narrow and wide layouts, keyboard focus, accessible names and selected/disabled states. Use semantic foreground/background pairs across the supported palettes and check reusable controls against a dark test theme. Proposed migrations of existing screens in REV327 require owner approval.
