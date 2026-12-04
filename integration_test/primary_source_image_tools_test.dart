@@ -159,7 +159,23 @@ void main() {
           .where((l) => viewport.contains(l.center));
       // Revelation 1:1 starts with ἀποκάλυψις (G602) on U001 leaf 325v.
       final first = visibleLabels.firstWhere((label) => label.number == 602);
-      await tester.tapAt(first.center);
+      final semantics = tester.ensureSemantics();
+      try {
+        await tester.pump();
+        final coordinateTap = find.descendant(
+          of: viewer,
+          matching: find.byWidgetPredicate(
+            (widget) => widget is GestureDetector && widget.onTapDown != null,
+          ),
+        );
+        expect(
+          tester.widget<GestureDetector>(coordinateTap).excludeFromSemantics,
+          isTrue,
+        );
+        await tester.tapAt(first.center);
+      } finally {
+        semantics.dispose();
+      }
       final entry = find.byType(StrongDictionaryEntryView);
       await waitFor(entry);
       int panelNumber() =>

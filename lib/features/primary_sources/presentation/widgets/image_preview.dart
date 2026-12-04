@@ -343,6 +343,9 @@ class ImagePreviewState extends State<ImagePreview> {
 
         // Single GestureDetector
         final Widget gestureWrapped = GestureDetector(
+          // A semantic tap targets the center of the whole canvas. Only
+          // pointer taps carry the position of a word or verse label.
+          excludeFromSemantics: true,
           behavior: HitTestBehavior.opaque,
           onTapDown: (TapDownDetails details) async {
             if (await _handlePipetteModeTap(details.globalPosition)) {

@@ -242,6 +242,60 @@ void main() {
     },
   );
 
+  testWidgets('an accessible page does not synthesize a tap at its center', (
+    tester,
+  ) async {
+    final controller = ImagePreviewController(20);
+    addTearDown(controller.dispose);
+    const page = Key('manuscript-page');
+    final opened = <int>[];
+
+    await tester.pumpWidget(
+      _buildHost(
+        child: Semantics(
+          key: page,
+          container: true,
+          label: 'Manuscript page',
+          child: _buildPreview(
+            controller: controller,
+            imageName: 'page_semantics',
+            imageData: _loadPreviewBytes(),
+            decodeImage: (_) async => _decoded(800, 600),
+            words: [
+              PageWord('first', [PageRect(0.1, 0.1, 0.2, 0.2)]),
+              PageWord('center', [PageRect(0.4, 0.4, 0.6, 0.6)]),
+            ],
+            onWordTap: opened.add,
+            onRestorePositionAndScale: () {},
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final semantics = tester.ensureSemantics();
+    try {
+      await tester.pump();
+      final node = tester.semantics.find(find.byKey(page));
+      expect(
+        node.getSemanticsData().hasAction(ui.SemanticsAction.tap),
+        isFalse,
+      );
+      tester.binding.rootPipelineOwner.semanticsOwner!.performAction(
+        node.id,
+        ui.SemanticsAction.tap,
+      );
+      await tester.pump();
+      expect(opened, isEmpty);
+
+      await tester.tapAt(const Offset(120, 90));
+      await tester.pump();
+      expect(opened, [0]);
+    } finally {
+      semantics.dispose();
+    }
+  });
+
   testWidgets('a word under the restored zoom and offset receives the tap', (
     tester,
   ) async {

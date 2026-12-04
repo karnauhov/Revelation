@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-11-28T17:01:26Z",
+  "generatedAt": "2026-12-04T20:24:42Z",
   "databases": {
     "bible_kjv.sqlite": {
       "versionToken": "manifest:schema:3|data:6|date:2026-07-25T07:16:08Z|size:6733824",
@@ -51,38 +51,38 @@
       }
     },
     "revelation.sqlite": {
-      "versionToken": "manifest:schema:4|data:14|date:2026-11-28T14:25:04Z|size:4915200",
+      "versionToken": "manifest:schema:4|data:15|date:2026-12-04T20:24:42Z|size:4915200",
       "schemaVersion": 4,
-      "dataVersion": 14,
-      "date": "2026-11-28T14:25:04Z",
+      "dataVersion": 15,
+      "date": "2026-12-04T20:24:42Z",
       "fileSizeBytes": 4915200
     },
     "revelation_en.sqlite": {
-      "versionToken": "manifest:schema:6|data:25|date:2026-11-28T17:01:26Z|size:622592",
+      "versionToken": "manifest:schema:6|data:26|date:2026-12-04T20:24:42Z|size:622592",
       "schemaVersion": 6,
-      "dataVersion": 25,
-      "date": "2026-11-28T17:01:26Z",
+      "dataVersion": 26,
+      "date": "2026-12-04T20:24:42Z",
       "fileSizeBytes": 622592
     },
     "revelation_es.sqlite": {
-      "versionToken": "manifest:schema:6|data:25|date:2026-11-28T17:01:26Z|size:659456",
+      "versionToken": "manifest:schema:6|data:26|date:2026-12-04T20:24:42Z|size:659456",
       "schemaVersion": 6,
-      "dataVersion": 25,
-      "date": "2026-11-28T17:01:26Z",
+      "dataVersion": 26,
+      "date": "2026-12-04T20:24:42Z",
       "fileSizeBytes": 659456
     },
     "revelation_ru.sqlite": {
-      "versionToken": "manifest:schema:6|data:28|date:2026-11-28T17:01:26Z|size:733184",
+      "versionToken": "manifest:schema:6|data:29|date:2026-12-04T20:24:42Z|size:733184",
       "schemaVersion": 6,
-      "dataVersion": 28,
-      "date": "2026-11-28T17:01:26Z",
+      "dataVersion": 29,
+      "date": "2026-12-04T20:24:42Z",
       "fileSizeBytes": 733184
     },
     "revelation_uk.sqlite": {
-      "versionToken": "manifest:schema:6|data:25|date:2026-11-28T17:01:26Z|size:737280",
+      "versionToken": "manifest:schema:6|data:26|date:2026-12-04T20:24:42Z|size:737280",
       "schemaVersion": 6,
-      "dataVersion": 25,
-      "date": "2026-11-28T17:01:26Z",
+      "dataVersion": 26,
+      "date": "2026-12-04T20:24:42Z",
       "fileSizeBytes": 737280
     }
   }
