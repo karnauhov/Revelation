@@ -528,6 +528,10 @@ class ImagePreviewState extends State<ImagePreview> {
     }
 
     final selectedWord = widget.words[idx];
+    if (selectedWord.rectangles.isEmpty) {
+      return const SizedBox.shrink();
+    }
+
     final List<Widget> layers = [];
 
     if (selectedWord.sn != null) {
@@ -549,18 +553,16 @@ class ImagePreviewState extends State<ImagePreview> {
       }
     }
 
-    if (selectedWord.rectangles.isNotEmpty) {
-      layers.add(
-        Positioned.fill(
-          child: CustomPaint(
-            painter: RelativeRectsPainter(
-              rects: selectedWord.rectangles,
-              color: Colors.blue.withAlpha(25),
-            ),
+    layers.add(
+      Positioned.fill(
+        child: CustomPaint(
+          painter: RelativeRectsPainter(
+            rects: selectedWord.rectangles,
+            color: Colors.blue.withAlpha(25),
           ),
         ),
-      );
-    }
+      ),
+    );
 
     if (layers.isEmpty) {
       return const SizedBox.shrink();

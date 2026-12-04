@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
 import 'package:revelation/features/primary_sources/presentation/bloc/image_preview_controller.dart';
 import 'package:revelation/features/primary_sources/presentation/widgets/image_preview.dart';
+import 'package:revelation/features/primary_sources/presentation/widgets/image_preview_painters.dart';
 import 'package:revelation/shared/models/description_kind.dart';
 import 'package:revelation/shared/models/page_rect.dart';
 import 'package:revelation/shared/models/page_word.dart';
@@ -331,6 +332,47 @@ void main() {
 
     expect(tappedWord, 0);
   });
+
+  testWidgets(
+    'a word without coordinates leaves same-Strong occurrences unhighlighted',
+    (tester) async {
+      final controller = ImagePreviewController(20);
+      addTearDown(controller.dispose);
+      controller.setImageSize(const Size(200, 120), 200, 120);
+      final bytes = _loadPreviewBytes();
+      final mapped = PageWord('ΑΥΤΟΥ', [PageRect(0.1, 0.1, 0.2, 0.2)], sn: 846);
+      final words = [mapped, PageWord('ΑΥ', [], sn: 846)];
+
+      Future<void> select(int index) async {
+        await tester.pumpWidget(
+          _buildHost(
+            child: _buildPreview(
+              controller: controller,
+              imageName: 'partial-word',
+              imageData: bytes,
+              words: words,
+              currentDescriptionType: DescriptionKind.word,
+              currentDescriptionNumber: index,
+              onRestorePositionAndScale: () {},
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+      }
+
+      final overlays = find.byWidgetPredicate(
+        (w) =>
+            w is CustomPaint &&
+            (w.painter is RelativeRectsPainter ||
+                w.painter is RelativeRectsDashedPainter),
+      );
+      await select(0);
+      expect(overlays, findsNWidgets(2));
+      await select(1);
+      expect(overlays, findsNothing);
+      expect(find.byType(RawImage), findsOneWidget);
+    },
+  );
 
   testWidgets(
     'selected word overlays and color replacement branch are rendered',
