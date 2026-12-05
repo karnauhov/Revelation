@@ -27,6 +27,9 @@ void main() {
       image: '',
       words: [
         for (final text in ['ΓΗΣ', 'ΑΓΑΠΩΝΤΙ', 'ΕΚ', 'ΤΩ']) PageWord(text, []),
+        PageWord('ΒΑΣΙΛΕΙΑ̅', [], sn: 932),
+        PageWord('ΪΕΡΕΙΣ', [], sn: 2409),
+        PageWord('ϗ', [], sn: 2532),
       ],
       verses: const [
         Verse(
@@ -34,6 +37,12 @@ void main() {
           verseNumber: 5,
           labelPosition: Offset.zero,
           wordIndexes: [0, 3, 1],
+        ),
+        Verse(
+          chapterNumber: 1,
+          verseNumber: 6,
+          labelPosition: Offset.zero,
+          wordIndexes: [4, 6, 5],
         ),
       ],
     );
@@ -125,13 +134,30 @@ void main() {
       (forward, 1),
       (back, 3),
       (back, 0),
-      (back, 2),
+      (back, 5),
       (forward, 0),
     ]) {
       await tester.tap(button);
       await tester.pumpAndSettle();
       expect(cubit.state.currentNumber, index);
     }
+
+    expect(
+      cubit.showInfoForWord(
+        wordIndex: 4,
+        localizations: loc,
+        source: source,
+        selectedPage: page,
+      ),
+      isTrue,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(forward);
+    await tester.pumpAndSettle();
+    expect(cubit.state.currentNumber, 6);
+    expect(cubit.state.content, contains('## ϗ'));
+    expect(cubit.state.content, contains('[2532](strong:G2532)'));
+    expect(cubit.state.content, contains('**kai**'));
   });
 }
 

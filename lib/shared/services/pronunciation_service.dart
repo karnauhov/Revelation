@@ -109,7 +109,8 @@ class PronunciationService {
     Map<String, String> diphthongMap,
     Map<String, String> specialConsonantMap,
   ) {
-    final word = unorm.nfd(greekWord);
+    final expanded = greekWord.replaceAll('ϗ', 'καί').replaceAll('Ϗ', 'Καί');
+    final word = unorm.nfd(expanded);
     final result = StringBuffer();
     int i = 0;
 

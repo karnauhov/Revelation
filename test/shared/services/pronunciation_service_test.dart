@@ -238,6 +238,19 @@ void main() {
   final pronunciation = PronunciationService();
 
   group('Word pronunciation by locale', () {
+    test('the kai sign is pronounced like the spelled-out conjunction', () {
+      for (final locale in ['en', 'es', 'ru', 'uk']) {
+        expect(
+          pronunciation.convert('ϗ', locale),
+          pronunciation.convert('καί', locale),
+        );
+        expect(
+          pronunciation.convert('Ϗ', locale),
+          pronunciation.convert('Καί', locale),
+        );
+      }
+    });
+
     for (final c in _wordCases) {
       test(c.greekWord, () {
         final greek = c.greekWord.toLowerCase();

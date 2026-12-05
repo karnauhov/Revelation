@@ -333,6 +333,37 @@ void main() {
     expect(tappedWord, 0);
   });
 
+  testWidgets('a small correction wins an exact tap inside a larger word', (
+    tester,
+  ) async {
+    final controller = ImagePreviewController(20);
+    addTearDown(controller.dispose);
+    controller.setImageSize(const Size(800, 600), 800, 600);
+    final selected = <int>[];
+    await tester.pumpWidget(
+      _buildHost(
+        child: _buildPreview(
+          controller: controller,
+          imageName: 'overlapping_correction',
+          imageData: _loadSolidPng(800, 600, Colors.white),
+          words: [
+            PageWord('ΑΙΩΝΑ', [PageRect(0.1, 0.1, 0.4, 0.4)]),
+            PageWord('ΑΙΩΝΑΣ', [PageRect(0.19, 0.19, 0.23, 0.23)]),
+          ],
+          onWordTap: selected.add,
+          onRestorePositionAndScale: () {},
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tapAt(const Offset(168, 126));
+    await tester.tapAt(const Offset(150, 112));
+    await tester.tapAt(const Offset(78, 65));
+
+    expect(selected, [1, 0, 0]);
+  });
+
   testWidgets(
     'a word without coordinates leaves same-Strong occurrences unhighlighted',
     (tester) async {

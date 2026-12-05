@@ -642,32 +642,39 @@ class ImagePreviewState extends State<ImagePreview> {
     final imgWidth = widget.controller.imageSize!.width;
     final imgHeight = widget.controller.imageSize!.height;
     final Size imgSize = Size(imgWidth, imgHeight);
+    final tap = Offset(coord.x.toDouble(), coord.y.toDouble());
     const double extra = 4.0;
+    int? paddedMatch;
+    int? exactMatch;
+    var smallestArea = double.infinity;
 
     for (int wi = 0; wi < widget.words.length; wi++) {
       final pw = widget.words[wi];
       for (final r in pw.rectangles) {
-        double left, top, right, bottom;
-        left = imgSize.width * r.startX;
-        top = imgSize.height * r.startY;
-        right = imgSize.width * r.endX;
-        bottom = imgSize.height * r.endY;
+        final bounds = Rect.fromPoints(
+          Offset(imgSize.width * r.startX, imgSize.height * r.startY),
+          Offset(imgSize.width * r.endX, imgSize.height * r.endY),
+        );
+        if (coord.x < bounds.left - extra ||
+            coord.x > bounds.right + extra ||
+            coord.y < bounds.top - extra ||
+            coord.y > bounds.bottom + extra) {
+          continue;
+        }
+        paddedMatch ??= wi;
 
-        final double hitLeft = (left < right ? left : right) - extra;
-        final double hitTop = (top < bottom ? top : bottom) - extra;
-        final double hitRight = (left < right ? right : left) + extra;
-        final double hitBottom = (top < bottom ? bottom : top) + extra;
-
-        if (coord.x >= hitLeft &&
-            coord.x <= hitRight &&
-            coord.y >= hitTop &&
-            coord.y <= hitBottom) {
-          widget.onWordTap(wi);
-          return true;
+        // A small correction can overlap the bounding rectangle of a full word.
+        final area = bounds.width * bounds.height;
+        if (bounds.contains(tap) && area < smallestArea) {
+          exactMatch = wi;
+          smallestArea = area;
         }
       }
     }
-    return false;
+    final match = exactMatch ?? paddedMatch;
+    if (match == null) return false;
+    widget.onWordTap(match);
+    return true;
   }
 
   bool _handleTapOnStrongNumbers(Offset globalPosition) {

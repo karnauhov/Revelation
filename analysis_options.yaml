@@ -14,6 +14,8 @@ linter:
 analyzer:
   exclude:
     - .local-releases/**
+    # Local reports contain disposable Flutter verification scripts.
+    - task-reports/**
     - "**/*.g.dart"
     - "**/*.freezed.dart"
     - build/**

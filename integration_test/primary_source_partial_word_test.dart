@@ -33,6 +33,7 @@ void main() {
 
       final mapped = PageWord('ΑΥΤΟΥ', [PageRect(0.1, 0.1, 0.2, 0.2)], sn: 846);
       final fragment = PageWord('ΑΥ', [], sn: 846);
+      final correction = PageWord('Σ', [PageRect(0.16, 0.12, 0.19, 0.16)]);
       var selectedIndex = 0;
       final referenceKey = GlobalKey<TooltipState>();
       await tester.pumpWidget(
@@ -62,14 +63,14 @@ void main() {
                       showWordSeparators: false,
                       showStrongNumbers: false,
                       showVerseNumbers: false,
-                      words: [mapped, fragment],
+                      words: [mapped, fragment, correction],
                       verses: const [],
                       currentDescriptionType: DescriptionKind.word,
                       currentDescriptionNumber: selectedIndex,
                       selectedVerseIndex: null,
                       onFinishSelectAreaMode: (_) {},
                       onFinishPipetteMode: (_) {},
-                      onWordTap: (_) {},
+                      onWordTap: (i) => update(() => selectedIndex = i),
                       onStrongNumberTap: (_) {},
                       onVerseTap: (_) {},
                       onRestorePositionAndScale: () {},
@@ -77,9 +78,11 @@ void main() {
                   ),
                   Expanded(
                     child: PrimarySourceDescriptionPanel(
-                      descriptionContent: selectedIndex == 0
-                          ? '[ΑΥ](word:U004:197r:1)'
-                          : '## ΑΥ\n\nG846',
+                      descriptionContent: switch (selectedIndex) {
+                        0 => '[ΑΥ](word:U004:197r:1)',
+                        1 => '## ΑΥ\n\nG846',
+                        _ => '## Σ',
+                      },
                       currentDescriptionType: selectedIndex == 0
                           ? DescriptionKind.verse
                           : DescriptionKind.word,
@@ -120,6 +123,17 @@ void main() {
       expect(find.text('G846'), findsOneWidget);
       expect(overlays, findsNothing);
       expect(find.byType(RawImage), findsOneWidget);
+
+      final viewerOrigin = tester.getTopLeft(find.byType(InteractiveViewer));
+      final correctionPoint = MatrixUtils.transformPoint(
+        controller.transformationController.value,
+        const Offset(28, 17),
+      );
+      await tester.tapAt(viewerOrigin + correctionPoint);
+      await tester.pumpAndSettle();
+      expect(selectedIndex, 2);
+      expect(find.text('Σ'), findsOneWidget);
+      expect(overlays, findsOneWidget);
     },
   );
 }
