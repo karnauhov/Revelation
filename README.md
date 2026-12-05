@@ -77,6 +77,7 @@ Use Flutter 3.47.2 (Dart 3.13.2), matching CI. Android builds use Java 17, AGP 9
 - [REV315 Linux handoff recovery checkpoint](./.agents/task-state/REV315.md)
 - [REV318 Windows shutdown investigation checkpoint](./.agents/task-state/REV318.md)
 - [REV327 UI audit and design catalogue checkpoint](./.agents/task-state/REV327.md)
+- [REV331 Sinaiticus 325v markup and verse review](./.agents/task-state/REV331.md)
 - [Privacy Policy](./PRIVACY_POLICY.md)
 - [License Notice](./NOTICE)
 
