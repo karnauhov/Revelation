@@ -50,6 +50,38 @@ void main() {
     expect(page.verses, isEmpty);
   });
 
+  test('reading order inserts corrections and keeps standalone words', () {
+    final page = Page(
+      name: '325v',
+      content: '',
+      image: '',
+      words: List.generate(11, (index) => PageWord('word $index', [])),
+      verses: const [
+        Verse(
+          chapterNumber: 1,
+          verseNumber: 1,
+          labelPosition: Offset.zero,
+          wordIndexes: [0, 2],
+        ),
+        Verse(
+          chapterNumber: 1,
+          verseNumber: 2,
+          labelPosition: Offset.zero,
+          wordIndexes: [3, 4, 9, 5, 6, 10, 7],
+        ),
+        Verse(
+          chapterNumber: 1,
+          verseNumber: 3,
+          labelPosition: Offset.zero,
+          wordIndexes: [8],
+        ),
+      ],
+    );
+
+    expect(page.wordReadingOrder, [0, 1, 2, 3, 4, 9, 5, 6, 10, 7, 8]);
+    expect(page.words[9].text, 'word 9');
+  });
+
   test('equality ignores words and verses and matches metadata only', () {
     final left = Page(
       name: 'name',

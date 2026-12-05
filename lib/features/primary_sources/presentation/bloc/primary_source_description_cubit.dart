@@ -54,21 +54,17 @@ class PrimarySourceDescriptionCubit
     required model.Page? selectedPage,
   }) {
     if (state.currentType == DescriptionKind.word) {
-      final words = selectedPage?.words;
+      final order = selectedPage?.wordReadingOrder;
       final currentIndex = state.currentNumber;
-      if (words == null ||
-          words.isEmpty ||
-          currentIndex == null ||
-          currentIndex < 0 ||
-          currentIndex >= words.length) {
+      if (order == null || currentIndex == null) {
         return false;
       }
 
-      final int nextIndex = forward
-          ? (currentIndex + 1) % words.length
-          : (currentIndex - 1 + words.length) % words.length;
+      final position = order.indexOf(currentIndex);
+      if (position < 0) return false;
+      final nextPosition = (position + (forward ? 1 : -1)) % order.length;
       return showInfoForWord(
-        wordIndex: nextIndex,
+        wordIndex: order[nextPosition],
         localizations: localizations,
         source: source,
         selectedPage: selectedPage,
