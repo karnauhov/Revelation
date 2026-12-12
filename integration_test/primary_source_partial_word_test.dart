@@ -28,49 +28,62 @@ class _EnglishSource implements DescriptionDataSource {
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets('a split word keeps its overline and reads the omitted nu', (
-    tester,
-  ) async {
-    final service = DescriptionContentService(dataSource: _EnglishSource());
-    final word = PageWord('ΠΑ\u0305ΤΟΚΡΑΤΩΡ', [
-      PageRect(.84, .1, .9, .15),
-      PageRect(.1, .16, .45, .21),
-    ], sn: 3841);
-    final details = service.buildSharedWordSupplementContent(
-      lookupAppLocalizations(const Locale('en')),
-      [word],
-    )!;
-    await tester.pumpWidget(
-      MaterialApp(
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: Scaffold(
-          body: PrimarySourceDescriptionPanel(
-            descriptionContent:
-                '## ${service.formatWordText(word)}\n\n${details.markdown}',
-            currentDescriptionType: DescriptionKind.word,
-            onGreekStrongTap: (_, _) {},
-            onGreekStrongPickerTap: (_, _) {},
-            onWordTap: (_, _, _, _) {},
-            showStrongInfoIcon: false,
-            canNavigate: false,
-            enableSwipeNavigation: false,
-            referenceTooltipKey: GlobalKey<TooltipState>(),
-            onNavigateBackward: () {},
-            onNavigateForward: () {},
-            onHorizontalDragEnd: (_) {},
+  for (final (sn, manuscript, reading, split) in [
+    (3841, 'ΠΑ\u0305ΤΟΚΡΑΤΩΡ', 'ΠΑΝΤΟΚΡΑΤΩΡ', true),
+    (5083, 'ΤΗΡΟΥ\u0305ΤΕΣ', 'ΤΗΡΟΥΝΤΕΣ', true),
+    (3588, 'ΤΗ\u0305', 'ΤΗΝ', false),
+  ]) {
+    testWidgets('$manuscript keeps its overline and reads the omitted nu', (
+      tester,
+    ) async {
+      final service = DescriptionContentService(dataSource: _EnglishSource());
+      final word = PageWord(manuscript, [
+        PageRect(.84, .1, .9, .15),
+        if (split) PageRect(.1, .16, .45, .21),
+      ], sn: sn);
+      final expanded = service.buildSharedWordSupplementContent(
+        lookupAppLocalizations(const Locale('en')),
+        [PageWord(reading, const [], sn: sn)],
+      )!;
+      final details = service.buildSharedWordSupplementContent(
+        lookupAppLocalizations(const Locale('en')),
+        [word],
+      )!;
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: PrimarySourceDescriptionPanel(
+              descriptionContent:
+                  '## ${service.formatWordText(word)}\n\n${details.markdown}',
+              currentDescriptionType: DescriptionKind.word,
+              onGreekStrongTap: (_, _) {},
+              onGreekStrongPickerTap: (_, _) {},
+              onWordTap: (_, _, _, _) {},
+              showStrongInfoIcon: false,
+              canNavigate: false,
+              enableSwipeNavigation: false,
+              referenceTooltipKey: GlobalKey<TooltipState>(),
+              onNavigateBackward: () {},
+              onNavigateForward: () {},
+              onHorizontalDragEnd: (_) {},
+            ),
           ),
         ),
-      ),
-    );
-    await tester.pumpAndSettle();
-    expect(find.textContaining('\u0305', findRichText: true), findsWidgets);
-    expect(
-      find.textContaining('pantokrator', findRichText: true),
-      findsWidgets,
-    );
-    expect(find.textContaining('3841', findRichText: true), findsWidgets);
-  });
+      );
+      await tester.pumpAndSettle();
+      expect(find.textContaining('\u0305', findRichText: true), findsWidgets);
+      expect(details.markdown, expanded.markdown);
+      if (sn == 3841) {
+        expect(
+          find.textContaining('pantokrator', findRichText: true),
+          findsWidgets,
+        );
+      }
+      expect(find.textContaining('$sn', findRichText: true), findsWidgets);
+    });
+  }
 
   testWidgets(
     'a verse link opens a text-only word without highlighting other occurrences',
