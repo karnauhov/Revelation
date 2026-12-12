@@ -214,6 +214,10 @@
         {
           "pronunciationSource": "Ἄνθρωπος",
           "variants": ["ΑΝΟΣ", "ΑΝ"]
+        },
+        {
+          "pronunciationSource": "Ἀνθρώπου",
+          "variants": ["ΑΝΟΥ"]
         }
       ]
     },

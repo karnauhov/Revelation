@@ -174,6 +174,8 @@ void main() {
     expect(service.resolvePronunciationSource('ΙΣΡΛ'), 'Ἰσραήλ');
     expect(service.resolvePronunciationSource('ΣΡΣ'), 'Σωτῆρος');
     expect(service.resolvePronunciationSource('ΑΝΟΣ'), 'Ἄνθρωπος');
+    expect(service.resolvePronunciationSource('ΑΝΟΥ'), 'Ἀνθρώπου');
+    expect(service.resolvePronunciationSource('ΑΝ̅Ο̅Υ̅'), 'Ἀνθρώπου');
     expect(service.resolvePronunciationSource('ΙΛΗΜ'), 'Ἱερουσαλήμ');
     expect(service.resolvePronunciationSource('ΟΥΝΟΥΣ'), 'Οὐρανούς');
   });
