@@ -62,7 +62,7 @@ Write both public readings for Christians across traditions and for people encou
 
 ## Manuscript word and verse markup
 
-- Use the [revelation-manuscript-markup skill](.agents/skills/revelation-manuscript-markup/SKILL.md) for clean markup and rechecking draft annotations in Content Tool. Submit one interactive verse at a time for the owner's explicit approval before starting the next verse.
+- Use the [revelation-manuscript-markup skill](.agents/skills/revelation-manuscript-markup/SKILL.md) for clean markup and rechecking draft annotations in Content Tool. For an assigned folio side, fragment or passage, work through every verse and word, check the whole assigned area and submit it for one review with a separate source comparison. When the owner requests staged approval, stop at each requested checkpoint and wait for explicit approval before continuing.
 
 ## Bible-module research and Strong alignment
 - For difficult philological questions, carry out one bounded research cycle using accessible original sources and scholarly evidence; do not assume access to paid experts. Record a reasoned conclusion, sources, stable IDs, input digests and remaining uncertainties. Keep authors/correctors separate from independent QC; reading reviewed files is inspection, not authorship.

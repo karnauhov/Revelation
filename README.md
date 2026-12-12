@@ -83,6 +83,7 @@ Use Flutter 3.47.2 (Dart 3.13.2), matching CI. Android builds use Java 17, AGP 9
 
 ### Project Task Skills
 
+- [`$revelation-manuscript-markup`](./.agents/skills/revelation-manuscript-markup/SKILL.md) - annotate manuscript leaves and fragments word by word, compare sources and review the assigned area in Revelation.
 - [`$revelation-study`](./.agents/skills/revelation-study/SKILL.md) - coordinate a team to research, write, illustrate, translate and independently verify both readings of a Revelation passage.
 
 - [`$revelation-add-task`](./.agents/skills/revelation-add-task/SKILL.md) - add a feature, bug, or note through AI11 MCP with project/version verification, duplicate checks and one checklist.
