@@ -3,17 +3,74 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
+import 'package:revelation/features/primary_sources/application/services/description_content_service.dart';
 import 'package:revelation/features/primary_sources/presentation/bloc/image_preview_controller.dart';
 import 'package:revelation/features/primary_sources/presentation/widgets/image_preview.dart';
 import 'package:revelation/features/primary_sources/presentation/widgets/image_preview_painters.dart';
 import 'package:revelation/features/primary_sources/presentation/widgets/primary_source_description_panel.dart';
+import 'package:revelation/infra/db/data_sources/description_data_source.dart';
 import 'package:revelation/l10n/app_localizations.dart';
 import 'package:revelation/shared/models/description_kind.dart';
 import 'package:revelation/shared/models/page_rect.dart';
 import 'package:revelation/shared/models/page_word.dart';
 
+class _EnglishSource implements DescriptionDataSource {
+  @override
+  bool get isInitialized => true;
+  @override
+  String get languageCode => 'en';
+  @override
+  List<Never> get greekWords => const [];
+  @override
+  List<Never> get greekDescs => const [];
+}
+
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+
+  testWidgets('a split word keeps its overline and reads the omitted nu', (
+    tester,
+  ) async {
+    final service = DescriptionContentService(dataSource: _EnglishSource());
+    final word = PageWord('ΠΑ\u0305ΤΟΚΡΑΤΩΡ', [
+      PageRect(.84, .1, .9, .15),
+      PageRect(.1, .16, .45, .21),
+    ], sn: 3841);
+    final details = service.buildSharedWordSupplementContent(
+      lookupAppLocalizations(const Locale('en')),
+      [word],
+    )!;
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: PrimarySourceDescriptionPanel(
+            descriptionContent:
+                '## ${service.formatWordText(word)}\n\n${details.markdown}',
+            currentDescriptionType: DescriptionKind.word,
+            onGreekStrongTap: (_, _) {},
+            onGreekStrongPickerTap: (_, _) {},
+            onWordTap: (_, _, _, _) {},
+            showStrongInfoIcon: false,
+            canNavigate: false,
+            enableSwipeNavigation: false,
+            referenceTooltipKey: GlobalKey<TooltipState>(),
+            onNavigateBackward: () {},
+            onNavigateForward: () {},
+            onHorizontalDragEnd: (_) {},
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.textContaining('\u0305', findRichText: true), findsWidgets);
+    expect(
+      find.textContaining('pantokrator', findRichText: true),
+      findsWidgets,
+    );
+    expect(find.textContaining('3841', findRichText: true), findsWidgets);
+  });
 
   testWidgets(
     'a verse link opens a text-only word without highlighting other occurrences',

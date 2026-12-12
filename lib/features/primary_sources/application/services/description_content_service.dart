@@ -264,7 +264,18 @@ class DescriptionContentService {
       }
     }
 
-    return word.text;
+    // On U002 150r a line-final stroke stands for nu, including at a
+    // line break inside a word. Other overlines can mark names or numbers.
+    // Only expand attested readings, leaving the diplomatic text intact.
+    return switch ((word.sn, word.text)) {
+      (3588, 'ΤΩ\u0305') => 'ΤΩΝ',
+      (266, 'ΑΜΑΡΤΙΩ\u0305') => 'ΑΜΑΡΤΙΩΝ',
+      (3841, 'ΠΑ\u0305ΤΟΚΡΑΤΩΡ') => 'ΠΑΝΤΟΚΡΑΤΩΡ',
+      (3173, 'ΜΕΓΑΛΗ\u0305') => 'ΜΕΓΑΛΗΝ',
+      (3087, 'ΛΥΧΝΙΩ\u0305') => 'ΛΥΧΝΙΩΝ',
+      (3087, 'ΛΥΧΝΙΑ\u0305') => 'ΛΥΧΝΙΑΝ',
+      _ => word.text,
+    };
   }
 
   DescriptionContent? _buildWordDescriptionContent(

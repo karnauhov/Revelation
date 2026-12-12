@@ -29,6 +29,33 @@ void main() {
     verseMap = await BibleVerseMap.loadFromAssets();
   });
 
+  testWidgets('line-final nu is restored only in attested readings', (
+    tester,
+  ) async {
+    final loc = await _loadLocalizations(tester);
+    final service = DescriptionContentService(
+      dataSource: _FakeDescriptionDataSource(isInitialized: true),
+    );
+    for (final (sn, short, full) in [
+      (3588, 'ΤΩ\u0305', 'ΤΩΝ'),
+      (266, 'ΑΜΑΡΤΙΩ\u0305', 'ΑΜΑΡΤΙΩΝ'),
+      (3841, 'ΠΑ\u0305ΤΟΚΡΑΤΩΡ', 'ΠΑΝΤΟΚΡΑΤΩΡ'),
+      (3173, 'ΜΕΓΑΛΗ\u0305', 'ΜΕΓΑΛΗΝ'),
+      (3087, 'ΛΥΧΝΙΩ\u0305', 'ΛΥΧΝΙΩΝ'),
+      (3087, 'ΛΥΧΝΙΑ\u0305', 'ΛΥΧΝΙΑΝ'),
+      (3588, 'Ζ\u0305', 'Ζ'),
+      (3087, 'ΤΩ\u0305', 'ΤΩ'),
+    ]) {
+      final word = PageWord(short, const [], sn: sn);
+      expect(service.formatWordText(word), contains('\u0305'));
+      final actual = service.buildSharedWordSupplementContent(loc, [word]);
+      final expected = service.buildSharedWordSupplementContent(loc, [
+        PageWord(full, const [], sn: sn),
+      ]);
+      expect(actual!.markdown, expected!.markdown, reason: short);
+    }
+  });
+
   testWidgets('buildContent returns null when data source not initialized', (
     tester,
   ) async {
