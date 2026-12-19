@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-04T20:24:42Z",
+  "generatedAt": "2026-12-19T10:40:15Z",
   "databases": {
     "bible_kjv.sqlite": {
       "versionToken": "manifest:schema:3|data:6|date:2026-07-25T07:16:08Z|size:6733824",
@@ -51,39 +51,39 @@
       }
     },
     "revelation.sqlite": {
-      "versionToken": "manifest:schema:4|data:15|date:2026-12-04T20:24:42Z|size:4915200",
+      "versionToken": "manifest:schema:4|data:16|date:2026-12-19T10:40:15Z|size:4788224",
       "schemaVersion": 4,
-      "dataVersion": 15,
-      "date": "2026-12-04T20:24:42Z",
-      "fileSizeBytes": 4915200
+      "dataVersion": 16,
+      "date": "2026-12-19T10:40:15Z",
+      "fileSizeBytes": 4788224
     },
     "revelation_en.sqlite": {
-      "versionToken": "manifest:schema:6|data:26|date:2026-12-04T20:24:42Z|size:622592",
+      "versionToken": "manifest:schema:6|data:27|date:2026-12-19T09:54:32Z|size:593920",
       "schemaVersion": 6,
-      "dataVersion": 26,
-      "date": "2026-12-04T20:24:42Z",
-      "fileSizeBytes": 622592
+      "dataVersion": 27,
+      "date": "2026-12-19T09:54:32Z",
+      "fileSizeBytes": 593920
     },
     "revelation_es.sqlite": {
-      "versionToken": "manifest:schema:6|data:26|date:2026-12-04T20:24:42Z|size:659456",
+      "versionToken": "manifest:schema:6|data:27|date:2026-12-19T09:54:32Z|size:622592",
       "schemaVersion": 6,
-      "dataVersion": 26,
-      "date": "2026-12-04T20:24:42Z",
-      "fileSizeBytes": 659456
+      "dataVersion": 27,
+      "date": "2026-12-19T09:54:32Z",
+      "fileSizeBytes": 622592
     },
     "revelation_ru.sqlite": {
-      "versionToken": "manifest:schema:6|data:29|date:2026-12-04T20:24:42Z|size:733184",
+      "versionToken": "manifest:schema:6|data:30|date:2026-12-19T09:54:32Z|size:679936",
       "schemaVersion": 6,
-      "dataVersion": 29,
-      "date": "2026-12-04T20:24:42Z",
-      "fileSizeBytes": 733184
+      "dataVersion": 30,
+      "date": "2026-12-19T09:54:32Z",
+      "fileSizeBytes": 679936
     },
     "revelation_uk.sqlite": {
-      "versionToken": "manifest:schema:6|data:26|date:2026-12-04T20:24:42Z|size:737280",
+      "versionToken": "manifest:schema:6|data:27|date:2026-12-19T09:54:32Z|size:684032",
       "schemaVersion": 6,
-      "dataVersion": 26,
-      "date": "2026-12-04T20:24:42Z",
-      "fileSizeBytes": 737280
+      "dataVersion": 27,
+      "date": "2026-12-19T09:54:32Z",
+      "fileSizeBytes": 684032
     }
   }
 }
