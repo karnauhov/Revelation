@@ -17,6 +17,7 @@ All notable changes to this application will be documented here.
 
 ### Fixed
 
+- On the web, the Bible menu item still works if its icon fails to load, and reading can continue while another tab holds the local database open.
 - Returning to a manuscript leaf restores its saved zoom and position as soon as the image is ready.
 - Mobile browsers show the reduced-quality notice only on manuscript leaves served at a lower resolution.
 

@@ -1,5 +1,6 @@
 @Tags(['widget'])
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:revelation/features/topics/presentation/widgets/drawer_item.dart';
@@ -7,6 +8,39 @@ import 'package:revelation/features/topics/presentation/widgets/drawer_item.dart
 import '../../../../test_harness/widget_test_harness.dart';
 
 void main() {
+  testWidgets('a failed Bible icon does not break the menu or poison a retry', (
+    tester,
+  ) async {
+    final bundle = _FailOnceBundle();
+    var taps = 0;
+    Future<void> showItem() async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: DefaultAssetBundle(
+              bundle: bundle,
+              child: DrawerItem(
+                assetPath: 'assets/images/UI/bible.svg',
+                text: 'Біблія',
+                onClick: () => taps++,
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(tester.getSize(find.byType(SvgPicture)), const Size.square(24));
+      await tester.tap(find.text('Біблія'));
+    }
+
+    await showItem();
+    await tester.pumpWidget(const SizedBox.shrink());
+    await showItem();
+    expect(taps, 2);
+    expect(bundle.requests, 2);
+  });
+
   testWidgets('DrawerItem renders label and invokes callback on tap', (
     tester,
   ) async {
@@ -62,4 +96,14 @@ void main() {
       findsOneWidget,
     );
   });
+}
+
+class _FailOnceBundle extends CachingAssetBundle {
+  int requests = 0;
+
+  @override
+  Future<ByteData> load(String key) async {
+    if (++requests == 1) throw FlutterError('Unable to load asset: "$key".');
+    return rootBundle.load(key);
+  }
 }

@@ -10,6 +10,7 @@ import 'package:revelation/infra/db/bible/bible_module_db.dart';
 import 'package:revelation/infra/db/connectors/web_db_manifest.dart';
 import 'package:revelation/infra/db/connectors/web_db_uri.dart';
 import 'package:revelation/infra/db/connectors/web_db_version_sync_plan.dart';
+import 'package:revelation/infra/db/connectors/web_indexed_db_reset.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:web/web.dart' as web;
 
@@ -92,7 +93,13 @@ Future<QueryExecutor> openWebBibleSnapshot(
     for (final existing in probe.existingDatabases.where(
       (item) => item.$2 == next,
     )) {
-      await probe.deleteDatabase(existing);
+      if (existing.$1 == WebStorageApi.indexedDb) {
+        if (!await tryResetIndexedDb(next)) {
+          throw TimeoutException('Bible snapshot still in use: $next');
+        }
+      } else {
+        await probe.deleteDatabase(existing);
+      }
     }
     final candidate = await _openSlot(next, () => response.bodyBytes);
     try {

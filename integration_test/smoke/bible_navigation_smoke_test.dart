@@ -1,19 +1,76 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:revelation/app/router/route_args.dart';
 import 'package:revelation/features/bible/bible.dart';
 import 'package:revelation/features/bible/domain/models/bible_chapter_verse.dart';
+import 'package:revelation/features/topics/presentation/widgets/drawer_content.dart';
 import 'package:revelation/l10n/app_localizations.dart';
 import 'package:revelation/shared/services/bible_verse_map.dart';
 import 'package:revelation/shared/navigation/app_link_handler.dart';
 import 'package:revelation/shared/ui/widgets/planned_feature_screen.dart';
 import 'package:revelation/shared/ui/dialogs/study_text_dialog.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'smoke_test_harness.dart';
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  setUp(() => SharedPreferences.setMockInitialValues({}));
+
+  testWidgets('a missing drawer SVG does not prevent Bible reading', (
+    tester,
+  ) async {
+    final bundle = _MissingBibleIcon();
+    final repository = _FakeBibleRepository();
+    final router = GoRouter(
+      routes: [
+        GoRoute(
+          path: '/',
+          builder: (_, _) => Scaffold(
+            drawer: DefaultAssetBundle(
+              bundle: bundle,
+              child: const AppNavigationDrawer(),
+            ),
+          ),
+        ),
+        GoRoute(
+          path: '/bible',
+          builder: (_, _) => BibleScreen(bibleRepository: repository),
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(
+      MaterialApp.router(
+        locale: const Locale('uk'),
+        routerConfig: router,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+      ),
+    );
+    await pumpAndSettleSmoke(tester);
+    tester.state<ScaffoldState>(find.byType(Scaffold)).openDrawer();
+    await pumpAndSettleSmoke(tester);
+    final context = tester.element(find.byType(DrawerContent));
+    final bible = find.text(AppLocalizations.of(context)!.bible_screen);
+    await tester.ensureVisible(bible);
+    await tester.tap(bible);
+    await pumpAndSettleSmoke(tester);
+    expect(bundle.failed, isTrue);
+    expect(find.byType(BibleScreen), findsOneWidget);
+    // Ukrainian readers can open a second, parallel translation by default.
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('bible_reader_pane_primary')),
+        matching: find.byKey(const Key('bible_chapter_verses')),
+      ),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('Bible smoke: route renders real reader', (tester) async {
     int? openedStrong;
     setDefaultGreekStrongTapHandler((number, context) => openedStrong = number);
@@ -88,6 +145,19 @@ void main() {
     await pumpAndSettleSmoke(tester);
     expect(find.byKey(const Key('bible_verse_comment_dialog')), findsNothing);
   });
+}
+
+class _MissingBibleIcon extends CachingAssetBundle {
+  bool failed = false;
+
+  @override
+  Future<ByteData> load(String key) async {
+    if (key == BibleScreen.iconAssetPath) {
+      failed = true;
+      throw FlutterError('Unable to load asset: "$key".');
+    }
+    return rootBundle.load(key);
+  }
 }
 
 class _FakeBibleRepository extends BibleRepository {

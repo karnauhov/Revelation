@@ -19,6 +19,7 @@ import 'package:revelation/infra/db/connectors/web_db_manifest.dart';
 import 'package:revelation/infra/db/connectors/web_db_uri.dart';
 import 'package:revelation/infra/db/connectors/web_db_version_probe_policy.dart';
 import 'package:revelation/infra/db/connectors/web_db_version_sync_plan.dart';
+import 'package:revelation/infra/db/connectors/web_indexed_db_reset.dart';
 import 'package:revelation/infra/db/localized/db_localized.dart';
 import 'package:revelation/shared/config/app_constants.dart';
 import 'package:revelation/core/logging/common_logger.dart';
@@ -182,37 +183,15 @@ Future<WebDbVersionSyncPlan> _prepareWebDbVersionSync({
   }
 
   final prefs = await SharedPreferences.getInstance();
+  // Another tab may have completed the update while we waited for the lock.
+  await prefs.reload();
   final versionKey = _versionKey(databaseName);
   final localVersionToken = prefs.getString(versionKey);
-  final syncPlan = planWebDbVersionSync(
+  return planWebDbVersionSync(
     remoteVersionToken: remoteVersionToken,
     localVersionToken: localVersionToken,
     forceResetLocalDatabase: forceResetLocalDatabase,
   );
-  if (!syncPlan.shouldResetLocalDatabase) {
-    return syncPlan;
-  }
-
-  final probe = await WasmDatabase.probe(
-    sqlite3Uri: Uri.parse('sqlite3.wasm'),
-    driftWorkerUri: Uri.parse('drift_worker.js'),
-    databaseName: databaseName,
-  );
-
-  final existingDatabases = probe.existingDatabases
-      .where((entry) => entry.$2 == databaseName)
-      .toList();
-
-  if (existingDatabases.isNotEmpty) {
-    for (final existingDb in existingDatabases) {
-      await probe.deleteDatabase(existingDb);
-    }
-    log.info('Web DB recreated after update: $dbFile');
-  }
-
-  await _deleteKnownWebDbStorage(databaseName);
-  await prefs.remove(_createdAtKey(databaseName));
-  return syncPlan;
 }
 
 Future<WasmDatabaseResult> _openWasmDatabase({
@@ -226,38 +205,69 @@ Future<WasmDatabaseResult> _openWasmDatabase({
     forceResetLocalDatabase: forceResetLocalDatabase,
   );
 
+  Future<Uint8List?> download() async {
+    final response = await http.get(
+      _buildDbUri(
+        dbFile,
+        versionToken: syncPlan.versionToken,
+        forceNoCache: true,
+      ),
+      headers: _noCacheHeaders,
+    );
+    if (response.statusCode != 200 || response.bodyBytes.isEmpty) {
+      log.error('Cannot download $dbFile (HTTP ${response.statusCode})');
+      return null;
+    }
+    return response.bodyBytes;
+  }
+
+  Uint8List? replacement;
+  if (syncPlan.shouldResetLocalDatabase) {
+    // Keep the installed copy intact if the replacement cannot be fetched.
+    replacement = await download();
+    if (replacement == null) throw StateError('No replacement for $dbFile');
+    final probe = await WasmDatabase.probe(
+      sqlite3Uri: Uri.parse('sqlite3.wasm'),
+      driftWorkerUri: Uri.parse('drift_worker.js'),
+      databaseName: databaseName,
+    );
+    if (!await _resetWebDbStorage(probe, databaseName)) {
+      // Opening the same IndexedDB would queue behind the pending delete.
+      // This tab can read fresh content without claiming a persistent update.
+      log.warning('IndexedDB busy. Opening $dbFile in memory.');
+      const storage = WasmStorageImplementation.inMemory;
+      final connection = await probe.open(
+        storage,
+        databaseName,
+        initializeDatabase: () => replacement,
+      );
+      return WasmDatabaseResult(connection, storage, probe.missingFeatures);
+    }
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove(_createdAtKey(databaseName));
+  }
+
   var downloadedDatabase = false;
   final result = await WasmDatabase.open(
     databaseName: databaseName,
     sqlite3Uri: Uri.parse('sqlite3.wasm'),
     driftWorkerUri: Uri.parse('drift_worker.js'),
     initializeDatabase: () async {
-      final response = await http.get(
-        _buildDbUri(
-          dbFile,
-          versionToken: syncPlan.versionToken,
-          forceNoCache: true,
-        ),
-        headers: _noCacheHeaders,
-      );
-      if (response.statusCode == 200) {
-        downloadedDatabase = true;
-        return response.bodyBytes;
-      } else {
-        log.error(
-          'Failed to load database file: $dbFile, status: ${response.statusCode}',
-        );
-        return null;
-      }
+      final bytes = replacement ?? await download();
+      downloadedDatabase = bytes != null;
+      return bytes;
     },
   );
 
-  if (downloadedDatabase) {
-    await _setWebDbCreatedAt(databaseName);
-  }
-
-  if (syncPlan.shouldCommitVersionAfterOpen) {
-    await _commitWebDbVersion(databaseName, syncPlan.versionToken!);
+  if (result.chosenImplementation != WasmStorageImplementation.inMemory) {
+    // A worker can defer its initializer until the first query. A successful
+    // reset already has a replacement, even if the worker has not requested it.
+    if (downloadedDatabase || replacement != null) {
+      await _setWebDbCreatedAt(databaseName);
+    }
+    if (syncPlan.shouldCommitVersionAfterOpen) {
+      await _commitWebDbVersion(databaseName, syncPlan.versionToken!);
+    }
   }
 
   if (result.missingFeatures.isNotEmpty) {
@@ -280,22 +290,22 @@ Future<void> _commitWebDbVersion(
   );
 }
 
-Future<void> _deleteKnownWebDbStorage(String databaseName) async {
-  await _deleteKnownIndexedDbDatabase(databaseName);
-  await _deleteKnownOpfsDatabase(databaseName);
-}
-
-Future<void> _deleteKnownIndexedDbDatabase(String databaseName) async {
-  if (!web.window.has('indexedDB')) {
-    return;
-  }
-
+Future<bool> _resetWebDbStorage(
+  WasmProbeResult probe,
+  String databaseName,
+) async {
+  final existing = probe.existingDatabases.where((db) => db.$2 == databaseName);
   try {
-    final request = web.window.indexedDB.deleteDatabase(databaseName);
-    await _completeIdbRequest(request);
+    if (!await tryResetIndexedDb(databaseName)) return false;
   } catch (e) {
+    if (existing.any((db) => db.$1 == WebStorageApi.indexedDb)) rethrow;
     log.debug('Best-effort IndexedDB reset failed for $databaseName: $e');
   }
+  for (final db in existing) {
+    if (db.$1 == WebStorageApi.opfs) await probe.deleteDatabase(db);
+  }
+  await _deleteKnownOpfsDatabase(databaseName);
+  return true;
 }
 
 Future<void> _deleteKnownOpfsDatabase(String databaseName) async {
@@ -313,22 +323,6 @@ Future<void> _deleteKnownOpfsDatabase(String databaseName) async {
   } catch (e) {
     log.debug('Best-effort OPFS reset failed for $databaseName: $e');
   }
-}
-
-Future<void> _completeIdbRequest(web.IDBRequest request) {
-  Object requestError() => request.error ?? 'IndexedDB request failed';
-
-  return Future.any<void>([
-    web.EventStreamProviders.successEvent.forTarget(request).first.then((_) {}),
-    web.EventStreamProviders.errorEvent
-        .forTarget(request)
-        .first
-        .then((_) => throw requestError()),
-    web.EventStreamProviders.blockedEvent
-        .forTarget(request)
-        .first
-        .then((_) => throw requestError()),
-  ]);
 }
 
 Future<String?> _fetchRemoteDbVersionToken(String dbFile) async {
