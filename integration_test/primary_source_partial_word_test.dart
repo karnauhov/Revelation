@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:revelation/features/primary_sources/application/services/description_content_service.dart';
+import 'package:revelation/features/primary_sources/application/services/nomina_sacra_pronunciation_service.dart';
 import 'package:revelation/features/primary_sources/presentation/bloc/image_preview_controller.dart';
 import 'package:revelation/features/primary_sources/presentation/widgets/image_preview.dart';
 import 'package:revelation/features/primary_sources/presentation/widgets/image_preview_painters.dart';
@@ -27,20 +28,28 @@ class _EnglishSource implements DescriptionDataSource {
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  setUpAll(() => NominaSacraPronunciationService.loadDefaultConfig());
 
   for (final (sn, manuscript, reading, split) in [
+    (2424, 'ΙΗ', 'Ἰησοῦ', false),
+    (5547, 'ΧΡ', 'Χριστοῦ', false),
+    (3498, 'ΝΕΚΡΩ\u0305', 'ΝΕΚΡΩΝ', false),
+    (2254, 'ΗΜΙ\u0305', 'ΗΜΙΝ', false),
     (3841, 'ΠΑ\u0305ΤΟΚΡΑΤΩΡ', 'ΠΑΝΤΟΚΡΑΤΩΡ', true),
     (5083, 'ΤΗΡΟΥ\u0305ΤΕΣ', 'ΤΗΡΟΥΝΤΕΣ', true),
     (3588, 'ΤΗ\u0305', 'ΤΗΝ', false),
   ]) {
-    testWidgets('$manuscript keeps its overline and reads the omitted nu', (
+    testWidgets('$manuscript keeps its overline and reads the expanded form', (
       tester,
     ) async {
       final service = DescriptionContentService(dataSource: _EnglishSource());
-      final word = PageWord(manuscript, [
-        PageRect(.84, .1, .9, .15),
-        if (split) PageRect(.1, .16, .45, .21),
-      ], sn: sn);
+      final word = PageWord(
+        manuscript,
+        [PageRect(.84, .1, .9, .15), if (split) PageRect(.1, .16, .45, .21)],
+        sn: sn,
+        snPronounce: sn == 2424 || sn == 5547,
+        notExist: sn == 2254 ? const [2] : const [],
+      );
       final expanded = service.buildSharedWordSupplementContent(
         lookupAppLocalizations(const Locale('en')),
         [PageWord(reading, const [], sn: sn)],

@@ -164,6 +164,10 @@ void main() {
     expect(service.resolvePronunciationSource('Θ̅Σ'), 'Θεός');
     expect(service.resolvePronunciationSource('ΚΥ'), 'Κυρίου');
     expect(service.resolvePronunciationSource('Ι̅Σ'), 'Ἰησοῦς');
+    // P018 1v, line 6: ἀπὸ Ἰησοῦ Χριστοῦ.
+    expect(service.resolvePronunciationSource('ΙΗ'), 'Ἰησοῦ');
+    expect(service.resolvePronunciationSource('ΧΡ'), 'Χριστοῦ');
+    expect(service.resolvePronunciationSource('ΧΡΣ'), 'Χριστός');
     expect(service.resolvePronunciationSource('ΧΥ'), 'Χριστοῦ');
     expect(service.resolvePronunciationSource('ΥΣ'), 'Υἱός');
     expect(service.resolvePronunciationSource('Π̅Ν̅Σ'), 'Πνεύματος');

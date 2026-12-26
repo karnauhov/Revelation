@@ -264,10 +264,12 @@ class DescriptionContentService {
       }
     }
 
-    // On U002 150r and U004 197r a line-final stroke stands for nu, even at a
+    // On P018 1v, U002 150r and U004 197r a final stroke can stand for nu, even at a
     // line break inside a word. Other overlines can mark names or numbers.
     // Only expand attested readings, leaving the diplomatic text intact.
     return switch ((word.sn, word.text)) {
+      (3498, 'ΝΕΚΡΩ\u0305') => 'ΝΕΚΡΩΝ',
+      (2254, 'ΗΜΙ\u0305') => 'ΗΜΙΝ',
       (3588, 'ΤΩ\u0305') => 'ΤΩΝ',
       (3588, 'ΤΗ\u0305') => 'ΤΗΝ',
       (5083, 'ΤΗΡΟΥ\u0305ΤΕΣ') => 'ΤΗΡΟΥΝΤΕΣ',

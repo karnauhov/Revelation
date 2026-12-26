@@ -55,15 +55,11 @@
         },
         {
           "pronunciationSource": "Ἰησοῦ",
-          "variants": ["ΙΥ", "ΙΗΥ"]
+          "variants": ["ΙΥ", "ΙΗΥ", "ΙΗ"]
         },
         {
           "pronunciationSource": "Ἰησοῦν",
           "variants": ["ΙΝ"]
-        },
-        {
-          "pronunciationSource": "Ἰη",
-          "variants": ["ΙΗ"]
         }
       ]
     },
@@ -72,11 +68,11 @@
       "forms": [
         {
           "pronunciationSource": "Χριστός",
-          "variants": ["ΧΣ", "ΧΡΣ", "ΧΡ", "Χ"]
+          "variants": ["ΧΣ", "ΧΡΣ", "Χ"]
         },
         {
           "pronunciationSource": "Χριστοῦ",
-          "variants": ["ΧΥ", "ΧΡΥ"]
+          "variants": ["ΧΥ", "ΧΡΥ", "ΧΡ"]
         },
         {
           "pronunciationSource": "Χριστῷ",
