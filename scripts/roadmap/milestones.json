@@ -22,7 +22,7 @@
       {
         "state": "past",
         "stage": 0,
-        "x": 340,
+        "x": 300,
         "detail": "1.0.5: интерактивные стихи и переходы от стиха к слову на факсимиле.",
         "hint": {
           "en": "Verse overlays and links from each verse to its words.",
@@ -36,7 +36,7 @@
       {
         "state": "past",
         "stage": 0,
-        "x": 423,
+        "x": 366,
         "detail": "1.0.7: поиск по Библии, параллельное чтение и отдельный словарь Стронга.",
         "hint": {
           "en": "Bible search, parallel reading and a standalone Strong’s dictionary.",
@@ -48,18 +48,18 @@
         "detail_en": "1.0.7: Added Bible search, parallel reading and a standalone Strong's Dictionary."
       },
       {
-        "state": "plan",
-        "stage": 1,
-        "x": 530,
-        "detail": "1.0.9: искать ветхозаветные аллюзии (REV113).",
+        "state": "past",
+        "stage": 0,
+        "x": 432,
+        "detail": "В версии 1.0.9 доступен поиск аллюзий на Ветхий Завет (REV113).",
         "hint": {
-          "en": "Search for Old Testament allusions.",
-          "es": "Buscar alusiones del Antiguo Testamento.",
-          "uk": "Шукати старозавітні алюзії.",
-          "ru": "1.0.9: искать ветхозаветные аллюзии."
+          "en": "Old Testament allusion search is available in 1.0.9.",
+          "es": "La búsqueda de alusiones al Antiguo Testamento está disponible desde la versión 1.0.9.",
+          "uk": "Пошук алюзій на Старий Завіт доступний із версії 1.0.9.",
+          "ru": "Поиск аллюзий на Ветхий Завет доступен с версии 1.0.9."
         },
         "id": "A4",
-        "detail_en": "1.0.9: Search for Old Testament allusions (REV113)."
+        "detail_en": "Old Testament allusion search is available in version 1.0.9 (REV113)."
       },
       {
         "state": "plan",

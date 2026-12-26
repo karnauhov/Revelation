@@ -21,12 +21,12 @@
     <path d="M465 101H1143" stroke-width="2.4" stroke-dasharray="5 7" opacity=".64"/>
     <circle cx="234" cy="101" r="5.5" fill="#77D5FF" stroke="#121c35" stroke-width="2"/>
     <text x="234" y="125" text-anchor="middle" fill="#e9f0ff" stroke="none" font-family="Arial, sans-serif" font-size="16" font-weight="700">A1</text>
-    <circle cx="340" cy="101" r="5.5" fill="#77D5FF" stroke="#121c35" stroke-width="2"/>
-    <text x="340" y="125" text-anchor="middle" fill="#e9f0ff" stroke="none" font-family="Arial, sans-serif" font-size="16" font-weight="700">A2</text>
-    <circle cx="423" cy="101" r="5.5" fill="#77D5FF" stroke="#121c35" stroke-width="2"/>
-    <text x="423" y="125" text-anchor="middle" fill="#e9f0ff" stroke="none" font-family="Arial, sans-serif" font-size="16" font-weight="700">A3</text>
-    <circle cx="530" cy="101" r="5.5" fill="#121c35" stroke="#77D5FF" stroke-width="2"/>
-    <text x="530" y="125" text-anchor="middle" fill="#e9f0ff" stroke="none" font-family="Arial, sans-serif" font-size="16" font-weight="700">A4</text>
+    <circle cx="300" cy="101" r="5.5" fill="#77D5FF" stroke="#121c35" stroke-width="2"/>
+    <text x="300" y="125" text-anchor="middle" fill="#e9f0ff" stroke="none" font-family="Arial, sans-serif" font-size="16" font-weight="700">A2</text>
+    <circle cx="366" cy="101" r="5.5" fill="#77D5FF" stroke="#121c35" stroke-width="2"/>
+    <text x="366" y="125" text-anchor="middle" fill="#e9f0ff" stroke="none" font-family="Arial, sans-serif" font-size="16" font-weight="700">A3</text>
+    <circle cx="432" cy="101" r="5.5" fill="#77D5FF" stroke="#121c35" stroke-width="2"/>
+    <text x="432" y="125" text-anchor="middle" fill="#e9f0ff" stroke="none" font-family="Arial, sans-serif" font-size="16" font-weight="700">A4</text>
     <circle cx="714" cy="101" r="5.5" fill="#121c35" stroke="#77D5FF" stroke-width="2"/>
     <text x="714" y="125" text-anchor="middle" fill="#e9f0ff" stroke="none" font-family="Arial, sans-serif" font-size="16" font-weight="700">A5</text>
     <circle cx="816" cy="101" r="5.5" fill="#121c35" stroke="#77D5FF" stroke-width="2"/>

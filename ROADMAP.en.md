@@ -4,7 +4,7 @@
 
 [Русская версия](ROADMAP.md)
 
-**Status as of 14 November 2026 · Current release [1.0.8+178](https://github.com/karnauhov/Revelation/releases/tag/v1.0.8%2B178) · Next release 1.0.9.**
+**Status as of 26 December 2026 · Current release [1.0.8+178](https://github.com/karnauhov/Revelation/releases/tag/v1.0.8%2B178) · Next release 1.0.9.**
 
 Revelation grew from a manuscript catalogue into an app for reading and studying the Bible. The next goal is to publish complete studies of the Book of Revelation that connect each conclusion to the biblical text, manuscript evidence and context. Features, study materials and translations can progress at different speeds.
 
@@ -21,7 +21,7 @@ The codes below identify the eight tracks: A for App, S for Study, M for Manuscr
 - <a name="a1"></a> **A1** · 1.0.1: Added a manuscript page viewer with controls and zoom on web and Windows.
 - <a name="a2"></a> **A2** · 1.0.5: Added interactive verse areas and links from verses to words on facsimiles.
 - <a name="a3"></a> **A3** · 1.0.7: Added Bible search, parallel reading and a standalone Strong's Dictionary.
-- <a name="a4"></a> **A4** · 1.0.9: Search for Old Testament allusions (REV113).
+- <a name="a4"></a> **A4** · Old Testament allusion search is available in version 1.0.9 (REV113).
 - <a name="a5"></a> **A5** · 1.0.12: Download a data pack and read offline (REV197, REV149-REV151).
 - <a name="a6"></a> **A6** · 1.0.14: Show parts of speech and sentence roles in manuscript overlays (REV156, REV157).
 - <a name="a7"></a> **A7** · 1.0.18: Show illustrations for individual paragraphs and support keyboard or remote navigation (REV163, REV161).
@@ -126,7 +126,7 @@ The windows below are estimates and include a **10% reserve**. The initial estim
 
 | Version · Estimated window | App and Bible modules | Studies and manuscripts | Outreach and platforms |
 | --- | --- | --- | --- |
-| **1.0.9** · Winter 2026/27 | Allusion search, return to the last reading position through the Bible menu (REV211), fixes to audio and image viewing | Research package on 1:1-3 in the Introduction ([REV242](https://ai11.link/cabinet/tasks?project=1&task=REV242)) · annotation pilot W00 | Review Ukrainian outreach, demonstrate search and reading, prepare Windows signing |
+| **1.0.9** · Winter 2026/27 | Allusion search is ready, return to the last reading position through the Bible menu (REV211), fixes to audio and image viewing | Research package on 1:1-3 in the Introduction ([REV242](https://ai11.link/cabinet/tasks?project=1&task=REV242)) · annotation pilot W00 | Review Ukrainian outreach, demonstrate search and reading, prepare Windows signing |
 | **1.0.10** · Spring to summer 2027 | Russian Bible, pronunciation and word display in the introduction | Complete prologue, 1:1-8 ([REV246](https://ai11.link/cabinet/tasks?project=1&task=REV246)) · W01 · one further source if ready | Reader feedback, preparation for Apple and Galaxy Store |
 | **1.0.11** · Autumn 2027 | Spanish Bible, evaluate how to show emphasis in Bible text | First package from 1:9-3:22 ([REV250](https://ai11.link/cabinet/tasks?project=1&task=REV250)) · W02 | Demonstrate Spanish reading, evaluate Huawei AppGallery |
 | **1.0.12** · Winter 2027/28 | Downloadable offline study pack, offline testing and selection of the next text module | Next study ([REV254](https://ai11.link/cabinet/tasks?project=1&task=REV254)) · prologue pilot when its requirements are met · W03 · one further source | Pilot up to two channels, approach OneVoice27 after a successful prologue pilot, evaluate F-Droid and Flathub |
