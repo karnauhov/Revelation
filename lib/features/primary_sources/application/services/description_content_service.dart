@@ -268,6 +268,8 @@ class DescriptionContentService {
     // line break inside a word. Other overlines can mark names or numbers.
     // Only expand attested readings, leaving the diplomatic text intact.
     return switch ((word.sn, word.text)) {
+      // P098 1v, lines 18-20: overlined zeta is the numeral seven.
+      (2033, 'Ζ\u0305') => 'ἑπτά',
       (3498, 'ΝΕΚΡΩ\u0305') => 'ΝΕΚΡΩΝ',
       (2254, 'ΗΜΙ\u0305') => 'ΗΜΙΝ',
       (3588, 'ΤΩ\u0305') => 'ΤΩΝ',

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-19T10:40:15Z",
+  "generatedAt": "2026-12-26T11:43:50Z",
   "databases": {
     "bible_kjv.sqlite": {
       "versionToken": "manifest:schema:3|data:6|date:2026-07-25T07:16:08Z|size:6733824",
@@ -51,10 +51,10 @@
       }
     },
     "revelation.sqlite": {
-      "versionToken": "manifest:schema:4|data:16|date:2026-12-19T10:40:15Z|size:4788224",
+      "versionToken": "manifest:schema:4|data:17|date:2026-12-26T11:43:50Z|size:4788224",
       "schemaVersion": 4,
-      "dataVersion": 16,
-      "date": "2026-12-19T10:40:15Z",
+      "dataVersion": 17,
+      "date": "2026-12-26T11:43:50Z",
       "fileSizeBytes": 4788224
     },
     "revelation_en.sqlite": {

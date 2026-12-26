@@ -38,6 +38,7 @@ void main() {
     (3841, 'ΠΑ\u0305ΤΟΚΡΑΤΩΡ', 'ΠΑΝΤΟΚΡΑΤΩΡ', true),
     (5083, 'ΤΗΡΟΥ\u0305ΤΕΣ', 'ΤΗΡΟΥΝΤΕΣ', true),
     (3588, 'ΤΗ\u0305', 'ΤΗΝ', false),
+    (2033, 'Ζ\u0305', 'ἑπτά', false),
   ]) {
     testWidgets('$manuscript keeps its overline and reads the expanded form', (
       tester,

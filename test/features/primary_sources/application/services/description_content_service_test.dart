@@ -29,9 +29,7 @@ void main() {
     verseMap = await BibleVerseMap.loadFromAssets();
   });
 
-  testWidgets('line-final nu is restored only in attested readings', (
-    tester,
-  ) async {
+  testWidgets('overlines expand only in attested readings', (tester) async {
     final loc = await _loadLocalizations(tester);
     final service = DescriptionContentService(
       dataSource: _FakeDescriptionDataSource(isInitialized: true),
@@ -51,7 +49,9 @@ void main() {
       (3173, 'ΜΕΓΑΛΗ\u0305', 'ΜΕΓΑΛΗΝ'),
       (3087, 'ΛΥΧΝΙΩ\u0305', 'ΛΥΧΝΙΩΝ'),
       (3087, 'ΛΥΧΝΙΑ\u0305', 'ΛΥΧΝΙΑΝ'),
+      (2033, 'Ζ\u0305', 'ἑπτά'),
       (3588, 'Ζ\u0305', 'Ζ'),
+      (2033, 'Η\u0305', 'Η'),
       (3087, 'ΤΩ\u0305', 'ΤΩ'),
     ]) {
       final word = PageWord(short, const [], sn: sn);
