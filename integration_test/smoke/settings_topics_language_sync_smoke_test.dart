@@ -27,6 +27,7 @@ import 'package:revelation/infra/db/runtime/gateways/articles_database_gateway.d
 import 'package:revelation/l10n/app_localizations.dart';
 import 'package:revelation/main.dart' as app;
 import 'package:revelation/shared/models/app_settings.dart';
+import 'package:revelation/shared/ui/markdown/revelation_markdown_image_view.dart';
 import 'package:talker_flutter/talker_flutter.dart';
 import 'smoke_test_harness.dart';
 
@@ -115,9 +116,20 @@ void main() {
           final l10n = AppLocalizations.of(
             tester.element(find.byType(SettingsScreen)),
           )!;
+          stage = 'open language dialog';
           await tester.tap(find.widgetWithText(ListTile, l10n.language));
-          await pumpAndSettleSmoke(tester);
           final dialog = find.byType(AlertDialog);
+          // Wait for this route, not unrelated keyboard focus frames. A cold
+          // software-rendered Android emulator can take over 8s for one frame.
+          const dialogTimeout = Duration(seconds: 30);
+          await pumpUntilSmoke(
+            tester,
+            isReady: () =>
+                dialog.evaluate().length == 1 &&
+                ModalRoute.of(tester.element(dialog))!.animation!.isCompleted,
+            reason: 'language dialog opened ($language)',
+            timeout: dialogTimeout,
+          );
           expect(
             find.descendant(of: dialog, matching: find.text(l10n.language)),
             findsOneWidget,
@@ -126,8 +138,14 @@ void main() {
             find.descendant(of: dialog, matching: find.byIcon(Icons.check)),
             findsOneWidget,
           );
+          stage = 'close language dialog';
           await tester.tap(find.widgetWithText(TextButton, l10n.close));
-          await pumpAndSettleSmoke(tester);
+          await pumpUntilSmoke(
+            tester,
+            isReady: () => dialog.evaluate().isEmpty,
+            reason: 'language dialog closed ($language)',
+            timeout: dialogTimeout,
+          );
           expect(settings.state.settings.selectedLanguage, language);
           results.add(language);
         } finally {
@@ -237,94 +255,134 @@ void main() {
     expect(topicsRepository.requestedLanguages, contains('ru'));
   });
 
-  testWidgets(
-    'Introduction opens collapsed from the catalog and its deep link',
-    (tester) async {
-      await GetIt.I.reset();
-      final talker = Talker(settings: TalkerSettings(useConsoleLogs: false));
-      AppDi.registerCore(talker: talker);
-      final settings = SettingsCubit(
-        _FakeSettingsRepository(
-          initialSettings: AppSettings(
-            selectedLanguage: 'uk',
-            selectedTheme: 'manuscript',
-            selectedFontSize: 'medium',
-            soundEnabled: false,
-          ),
-        ),
-      );
-      await settings.loadSettings();
-      final db = DbManagerArticlesDatabaseGateway();
-      final card = find.widgetWithText(ListTile, 'Вступ');
-      final button = find.byKey(const Key('topic_study_deeper_button'));
-      final manuscripts = find.descendant(
-        of: find.byType(TopicScreen),
-        matching: find.text('Першоджерела', findRichText: true),
-      );
-      try {
-        await tester.runAsync(() => db.initialize('uk'));
-        await app.startApp(
-          talker,
-          initializeSettingsCubit: (_) async => settings,
-        );
-        await tester.pump();
-        final router = AppRouter().router;
-        router.go('/');
-        await pumpUntilSmoke(
-          tester,
-          isReady: () => card.evaluate().isNotEmpty,
-          reason: 'Ukrainian Introduction in the topics catalog',
-        );
-        await tester.ensureVisible(card);
-        await tester.tap(card);
-        await pumpUntilSmoke(
-          tester,
-          isReady: () => button.evaluate().isNotEmpty,
-          reason: 'Collapsed opening on the existing Introduction card',
-        );
-        expect(manuscripts, findsNothing);
-        await tester.ensureVisible(button);
-        await pumpUntilSmoke(
-          tester,
-          isReady: () => button.hitTestable().evaluate().isNotEmpty,
-          reason: 'Study button can receive a tap after the page transition',
-        );
-        await tester.tap(button);
-        await pumpUntilSmoke(
-          tester,
-          isReady: () => manuscripts.evaluate().isNotEmpty,
-          reason: 'Original Ukrainian manuscript section is expanded',
-        );
-        expect(find.byType(TopicScreen), findsOneWidget);
-
-        final backTooltip = MaterialLocalizations.of(
-          tester.element(button),
-        ).backButtonTooltip;
-        await tester.tap(find.byTooltip(backTooltip));
-        await pumpUntilSmoke(
-          tester,
-          isReady: () =>
-              card.hitTestable().evaluate().isNotEmpty &&
-              find.byType(TopicScreen, skipOffstage: false).evaluate().isEmpty,
-          reason: 'Back removes the study route and restores the catalog',
-        );
-        unawaited(router.push<void>('/topic?file=topic_1'));
-        await pumpUntilSmoke(
-          tester,
-          isReady: () => button.evaluate().isNotEmpty,
-          reason: 'Existing Introduction deep link opens the short reading',
-        );
-        expect(manuscripts, findsNothing);
-        final l10n = AppLocalizations.of(tester.element(button))!;
-        expect(find.text(l10n.topic_explore_passage), findsOneWidget);
-      } finally {
-        await tester.pumpWidget(const SizedBox.shrink());
-        await tester.pump();
-        await db.closeRuntime();
+  for (final (language, title, sources) in const [
+    ('en', 'Introduction', 'Primary sources'),
+    ('es', 'Introducción', 'Fuentes primarias'),
+    ('uk', 'Вступ', 'Першоджерела'),
+    ('ru', 'Вступление', 'Первоисточники'),
+  ]) {
+    testWidgets(
+      'Introduction opens collapsed from the catalog and its deep link ($language)',
+      (tester) async {
         await GetIt.I.reset();
-      }
-    },
-  );
+        final talker = Talker(settings: TalkerSettings(useConsoleLogs: false));
+        AppDi.registerCore(talker: talker);
+        final settings = SettingsCubit(
+          _FakeSettingsRepository(
+            initialSettings: AppSettings(
+              selectedLanguage: language,
+              selectedTheme: 'manuscript',
+              selectedFontSize: 'medium',
+              soundEnabled: false,
+            ),
+          ),
+        );
+        await settings.loadSettings();
+        final db = DbManagerArticlesDatabaseGateway();
+        final card = find.widgetWithText(ListTile, title);
+        final button = find.byKey(const Key('topic_study_deeper_button'));
+        final manuscripts = find.descendant(
+          of: find.byType(TopicScreen),
+          matching: find.text(sources, findRichText: true),
+        );
+        try {
+          await tester.runAsync(() => db.initialize(language));
+          await app.startApp(
+            talker,
+            initializeSettingsCubit: (_) async => settings,
+          );
+          await tester.pump();
+          final router = AppRouter().router;
+          router.go('/');
+          await pumpUntilSmoke(
+            tester,
+            isReady: () => card.evaluate().isNotEmpty,
+            reason: 'Localized Introduction in the topics catalog',
+          );
+          await tester.ensureVisible(card);
+          await tester.tap(card);
+          await pumpUntilSmoke(
+            tester,
+            isReady: () => button.evaluate().isNotEmpty,
+            reason: 'Collapsed opening on the existing Introduction card',
+          );
+          expect(manuscripts, findsNothing);
+          final screen = find.byType(TopicScreen);
+          final loadingImages = find.descendant(
+            of: screen,
+            matching: find.byType(LinearProgressIndicator),
+          );
+          final illustration = find.descendant(
+            of: find.byType(RevelationMarkdownImageView),
+            matching: find.byWidgetPredicate(
+              (widget) => widget is RawImage && widget.image != null,
+            ),
+          );
+          // The preload banner disappears when the bytes arrive. Wait for
+          // the decoded illustration to give the opening its final height.
+          await pumpUntilSmoke(
+            tester,
+            isReady: () =>
+                ModalRoute.of(tester.element(button))!.animation!.isCompleted &&
+                loadingImages.evaluate().isEmpty &&
+                illustration.evaluate().isNotEmpty,
+            reason: 'Introduction page and illustration ready ($language)',
+            timeout: const Duration(seconds: 30),
+          );
+          await pumpAndSettleSmoke(tester);
+          await tester.ensureVisible(button);
+          await tester.pump();
+          expect(button.hitTestable(), findsOneWidget);
+          // Synthetic taps can go through Android's system navigation bar.
+          final padding = MediaQuery.paddingOf(tester.element(screen));
+          expect(
+            tester.getBottomRight(button).dy,
+            lessThanOrEqualTo(
+              tester.getBottomRight(screen).dy - padding.bottom,
+            ),
+            reason: 'The full study button must clear system navigation',
+          );
+          await tester.tap(button);
+          await pumpUntilSmoke(
+            tester,
+            isReady: () => manuscripts.evaluate().isNotEmpty,
+            reason: 'Original manuscript section is expanded',
+          );
+          expect(find.byType(TopicScreen), findsOneWidget);
+
+          final backTooltip = MaterialLocalizations.of(
+            tester.element(button),
+          ).backButtonTooltip;
+          await tester.tap(find.byTooltip(backTooltip));
+          await pumpUntilSmoke(
+            tester,
+            isReady: () =>
+                card.hitTestable().evaluate().isNotEmpty &&
+                find
+                    .byType(TopicScreen, skipOffstage: false)
+                    .evaluate()
+                    .isEmpty,
+            reason: 'Back removes the study route and restores the catalog',
+          );
+          unawaited(router.push<void>('/topic?file=topic_1'));
+          await pumpUntilSmoke(
+            tester,
+            isReady: () => button.evaluate().isNotEmpty,
+            reason: 'Existing Introduction deep link opens the short reading',
+          );
+          expect(manuscripts, findsNothing);
+          final l10n = AppLocalizations.of(tester.element(button))!;
+          expect(l10n.localeName, language);
+          expect(find.text(l10n.topic_explore_passage), findsOneWidget);
+        } finally {
+          await tester.pumpWidget(const SizedBox.shrink());
+          await tester.pump();
+          await db.closeRuntime();
+          await GetIt.I.reset();
+        }
+      },
+    );
+  }
 }
 
 class _TopicsHostScreen extends StatelessWidget {

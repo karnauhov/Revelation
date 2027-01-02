@@ -1,6 +1,8 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart' show MouseTrackerAnnotation;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:revelation/features/bible/bible.dart';
@@ -65,13 +67,28 @@ Future<void> exerciseBibleBookmarks(WidgetTester tester) async {
   await tester.sendEventToBinding(
     pointer.addPointer(location: const Offset(1, 1)),
   );
-  await tester.sendEventToBinding(
-    pointer.hover(_verseNumberCenter(tester, sourceVerse)),
+  final numberCenter = _verseNumberCenter(tester, sourceVerse);
+  await tester.sendEventToBinding(pointer.hover(numberCenter));
+  // The tracker's debug getter always returns null in release builds.
+  // Use the same logical coordinates as the synthetic hover. WidgetTester's
+  // hitTestOnBinding would rescale them to the physical device's viewport.
+  final hit = HitTestResult();
+  tester.binding.hitTestInView(hit, numberCenter, tester.view.viewId);
+  final targets = hit.path.map((entry) => entry.target);
+  expect(targets, contains(tester.renderObject<RenderParagraph>(sourceVerse)));
+  final cursors = targets.whereType<MouseTrackerAnnotation>().map(
+    (annotation) => annotation.cursor,
   );
   expect(
-    tester.binding.mouseTracker.debugDeviceActiveCursor(pointer.device),
+    cursors.firstWhere((cursor) => cursor != MouseCursor.defer),
     SystemMouseCursors.basic,
   );
+  if (kDebugMode) {
+    expect(
+      tester.binding.mouseTracker.debugDeviceActiveCursor(pointer.device),
+      SystemMouseCursors.basic,
+    );
+  }
   await tester.sendEventToBinding(pointer.removePointer());
 
   await _doubleTap(tester, sourceVerse);
@@ -89,9 +106,12 @@ Future<void> exerciseBibleBookmarks(WidgetTester tester) async {
   await _doubleTap(tester, sourceVerse);
   expect(find.text(strings.bible_bookmark_edit), findsOneWidget);
   await tester.enterText(name, 'Bookmark 7');
+  await tester.pump();
+  expect(find.widgetWithText(TextFormField, 'Bookmark 7'), findsOneWidget);
   await tester.tap(find.text(strings.bible_bookmark_amber));
   await tester.tap(find.text(strings.bible_bookmark_save));
   await tester.pumpAndSettle();
+  expect((await store.load()).single.name, 'Bookmark 7');
 
   await tester.tap(toolbarButton);
   await tester.pumpAndSettle();

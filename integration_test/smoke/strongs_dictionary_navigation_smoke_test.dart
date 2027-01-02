@@ -42,7 +42,13 @@ void main() {
         supportedLocales: AppLocalizations.supportedLocales,
       ),
     );
-    await pumpAndSettleSmoke(tester);
+    final searchField = find.byKey(const Key('strong_dictionary_search_field'));
+    await pumpUntilSmoke(
+      tester,
+      isReady: () => searchField.evaluate().isNotEmpty,
+      reason: 'Strong dictionary search field on the entry route',
+      timeout: const Duration(seconds: 45),
+    );
 
     final context = tester.element(find.byType(StrongsDictionaryScreen));
     final localizations = AppLocalizations.of(context)!;
@@ -50,10 +56,7 @@ void main() {
     expect(find.byType(StrongsDictionaryScreen), findsOneWidget);
     expect(find.byType(PlannedFeatureScreen), findsNothing);
     expect(find.text(localizations.strongs_dictionary_screen), findsOneWidget);
-    expect(
-      find.byKey(const Key('strong_dictionary_search_field')),
-      findsOneWidget,
-    );
+    expect(searchField, findsOneWidget);
     expect(
       find.text(
         localizations.planned_feature_message(

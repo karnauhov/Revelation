@@ -246,7 +246,7 @@ class _TopicScreenState extends State<TopicScreen> {
                   ),
               ],
             ),
-            body: content,
+            body: SafeArea(top: false, child: content),
           );
         },
       ),

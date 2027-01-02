@@ -204,12 +204,23 @@ void main() {
       expect(overlays, findsNothing);
       expect(find.byType(RawImage), findsOneWidget);
 
-      final viewerOrigin = tester.getTopLeft(find.byType(InteractiveViewer));
-      final correctionPoint = MatrixUtils.transformPoint(
-        controller.transformationController.value,
-        const Offset(28, 17),
-      );
-      await tester.tapAt(viewerOrigin + correctionPoint);
+      final viewport = tester.getRect(find.byType(InteractiveViewer));
+      final image = tester.renderObject<RenderBox>(find.byType(RawImage));
+      const correctionCenter = Offset(28, 17);
+      Offset correctionPoint() => image.localToGlobal(correctionCenter);
+      // The viewer fills the taller dimension. In portrait the correction
+      // can start outside the visible part of the image, in the text pane.
+      if (!viewport.contains(correctionPoint())) {
+        final shift = viewport.center - correctionPoint();
+        controller.setTransformParams(
+          shift.dx < 0 ? shift.dx : 0,
+          shift.dy < 0 ? shift.dy : 0,
+          controller.minScale,
+        );
+        await tester.pumpAndSettle();
+      }
+      expect(viewport.contains(correctionPoint()), isTrue);
+      await tester.tapAt(correctionPoint());
       await tester.pumpAndSettle();
       expect(selectedIndex, 2);
       expect(find.text('Σ'), findsOneWidget);

@@ -1,7 +1,7 @@
 # Testing Strategy (EN)
 
-Doc-Version: `2.4.10`
-Last-Updated: `2026-11-27`
+Doc-Version: `2.4.11`
+Last-Updated: `2027-01-02`
 Source-Commit: `working-tree`
 
 ## Bible bookmarks
@@ -92,6 +92,8 @@ Run `dart run scripts/check_docs_sync.dart` when a synchronized RU/EN doc pair c
 
 ## Android System Bars and Release Optimization
 
+With three-button navigation enabled on Android, open Introduction and scroll to the end of the opening text. The entire study button must sit above the navigation bar. Tap its center, verify that Primary sources appears, then collapse the study. In `settings_topics_language_sync_smoke_test.dart`, compare the bottom of the button with the system inset before tapping. Flutter can deliver a synthetic tap to a control obscured by the system bar.
+
 Android startup explicitly enables `SystemUiMode.edgeToEdge` before rendering. Unit tests check call order and leave other platforms unchanged. Splash widget tests cover portrait system bars and landscape cutouts. The local `integration_test/smoke/app_startup_smoke_test.dart` checks the splash, menu, and drawer against actual system insets; on Android it also requires nonzero status-bar insets and verifies landscape rotation. Run it locally with `flutter test integration_test/smoke/app_startup_smoke_test.dart -d <android-device-id>`. This native command runs in Debug and does not accept `--release`. Separately build and install a release APK, then check startup, the drawer, and reader navigation: R8 does not optimize debug builds. Run Flutter builds and tests sequentially because they share generated plugin registrants.
 
 CI and local validation use Flutter 3.47.2 with its supported Android toolchain: AGP 9.1.0, Gradle 9.3.1, Kotlin Gradle Plugin 2.4.0, and Java 17. AGP 9 enables optimized resource shrinking by default; Flutter enables release minification, resource shrinking, and optimized default ProGuard rules. Keep Flutter/plugin consumer rules, including reflection-related rules. Kotlin uses `compilerOptions` rather than the removed `kotlinOptions` DSL. Retain `android.builtInKotlin=false` for unmigrated plugins and `android.newDsl=false` for Flutter's legacy DSL compatibility; these are temporary supported migration bridges. See [Android R8 guidance](https://developer.android.com/topic/performance/app-optimization/enable-app-optimization) and [Flutter Kotlin migration](https://docs.flutter.dev/release/breaking-changes/migrate-to-built-in-kotlin).
@@ -138,6 +140,12 @@ On Web this native scenario is explicitly skipped and does not count as passed. 
 - All integration tests, including smoke, run locally. The dedicated GitHub Actions workflow has been deleted and disabled; do not recreate or run it, including as a fallback for an unavailable local device.
 
 ## Acceptance for Every Version
+
+Keep the main checkout available for VS Code debugging during Windows acceptance. Copy the candidate sources and tests to a separate directory, record the SHA and local differences, and run `flutter pub get` there. Exclude `build`, `.dart_tool` and `windows/flutter/ephemeral` from the copy. Run one Windows build at a time in each directory. A private desktop protects input focus, but two MSBuild processes in one directory still write the same OBJ and PDB files.
+
+For C1083 with an OBJ write denial or C1041 on a PDB, first identify the builds using that path. Wait for the directory to become available, then retry a single launch with the original configuration. Verify application startup and debugger connectivity separately. An LNK4099 debug symbol warning alone does not establish a build failure.
+
+The `integration_test/primary_source_image_tools_test.dart` scenario loads real manuscript images. Pass `--dart-define-from-file=<path-to-api-keys.json>` to `flutter test` or `flutter drive` when building this scenario. Use the absolute path to the local file in an isolated copy. Keep its contents out of logs. Run the Chrome scenario with both desktop and mobile user agents. On mobile Web, open and close the quality explanation on U001 325v. The notice must be absent on P018 1v and on desktop Web. Check `mobileWeb`, `u001NoticeOpened` and `restoredLeaves` in the driver response to verify the mode and leaves exercised.
 
 - Before acceptance execution, publish the specific scenarios and a realistic remaining-time estimate in the current chat. Add scenario checkboxes to the task's existing single continuous checklist, splitting platforms or partially completed scope when needed. Mark only the scope actually verified as execution progresses, retain skipped or unavailable checks as limitations, and revise the estimate when significant defects or environment problems change it. Do not create a separate dated or per-run checklist.
 - Prepare scenarios only for the version's new and changed functionality and directly affected interactions. Repeating full manual acceptance of the entire application is not required.

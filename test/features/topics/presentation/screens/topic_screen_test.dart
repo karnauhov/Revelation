@@ -283,6 +283,50 @@ void main() {
     },
   );
 
+  testWidgets('System navigation leaves the whole study button accessible', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(320, 540));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final opening = List.filled(18, 'Read the opening verses.').join('\n\n');
+    final repo = _FakeTopicsRepository(
+      markdownByRouteLanguage: {
+        'topic_1|en': AppSuccess(
+          '$opening\n\n<!-- study:deeper -->\n\nDetailed reading.',
+        ),
+      },
+    );
+    const systemBars = EdgeInsets.only(bottom: 48);
+    final harness = await _buildHarness(
+      child: Builder(
+        builder: (context) => MediaQuery(
+          data: MediaQuery.of(context).copyWith(
+            padding: systemBars,
+            viewPadding: systemBars,
+            textScaler: const TextScaler.linear(1.4),
+          ),
+          child: TopicScreen(
+            file: 'topic_1',
+            topicContentCubitBuilder: _topicCubitBuilder(repo),
+          ),
+        ),
+      ),
+    );
+    addTearDown(harness.dispose);
+    await tester.pumpWidget(harness.app);
+    await tester.pumpAndSettle();
+    final button = find.byKey(const Key('topic_study_deeper_button'));
+    await tester.ensureVisible(button);
+    await tester.pumpAndSettle();
+    final safeBottom =
+        tester.getBottomRight(find.byType(TopicScreen)).dy - systemBars.bottom;
+    expect(tester.getBottomRight(button).dy, lessThanOrEqualTo(safeBottom));
+    await tester.tap(button);
+    await tester.pumpAndSettle();
+    expect(find.text('Detailed reading.', findRichText: true), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('A narrow study page expands and collapses from the keyboard', (
     tester,
   ) async {

@@ -17,6 +17,7 @@ import 'package:revelation/features/primary_sources/presentation/widgets/source_
 import 'package:revelation/features/settings/settings.dart';
 import 'package:revelation/infra/db/runtime/database_runtime.dart';
 import 'package:revelation/infra/db/runtime/db_manager.dart';
+import 'package:revelation/infra/remote/supabase/server_manager.dart';
 import 'package:revelation/l10n/app_localizations.dart';
 import 'package:revelation/main.dart' as app;
 import 'package:revelation/shared/models/page.dart' as model;
@@ -26,7 +27,7 @@ import 'package:talker_flutter/talker_flutter.dart';
 import 'smoke/smoke_test_harness.dart';
 
 void main() {
-  IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
   testWidgets(
     'manuscript leaves restore their own zoom and pan and keep their credits through tool use',
@@ -48,6 +49,14 @@ void main() {
         await DBManager().close();
         await GetIt.I.reset();
       });
+      // startApp below bypasses AppBootstrap, including storage initialization.
+      final storageReady = await tester.runAsync(ServerManager().init);
+      expect(
+        storageReady,
+        isTrue,
+        reason:
+            'Run with --dart-define-from-file=api-keys.json to load the manuscript images.',
+      );
       await tester.runAsync(() => DbManagerDatabaseRuntime().initialize('ru'));
       await app.startApp(
         talker,
@@ -102,6 +111,17 @@ void main() {
       // U001 leaf 325v is smaller in the mobile edition.
       if (isWeb() && isMobileBrowser()) {
         await waitFor(qualityNotice);
+        final footer = tester.renderObject<RenderParagraph>(
+          find.descendant(of: frame, matching: find.byType(RichText)),
+        );
+        final link = footer.getBoxesForSelection(
+          TextSelection(baseOffset: 0, extentOffset: l10n.low_quality.length),
+        );
+        await tester.tapAt(footer.localToGlobal(link.first.toRect().center));
+        await waitFor(find.text(l10n.low_quality_message));
+        await tester.tap(find.text(l10n.close));
+        await tester.pumpAndSettle();
+        expect(find.text(l10n.low_quality_message), findsNothing);
       } else {
         expect(qualityNotice, findsNothing);
       }
@@ -344,7 +364,10 @@ void main() {
       await tester.tap(find.byTooltip(l10n.area_selection));
       await waitFor(find.text(l10n.select_area_description));
       expect(find.textContaining(credit, findRichText: true), findsNothing);
-      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.sendKeyEvent(
+        LogicalKeyboardKey.escape,
+        physicalKey: PhysicalKeyboardKey.escape,
+      );
       await waitFor(find.text(l10n.reset));
       await tester.tap(find.text(l10n.reset));
       await tester.pump(const Duration(milliseconds: 400));
@@ -377,6 +400,12 @@ void main() {
         find.textContaining(papyrus.credits.first.text, findRichText: true),
       );
       expect(qualityNotice, findsNothing);
+      binding.reportData = {
+        'mobileWeb': isWeb() && isMobileBrowser(),
+        'u001NoticeOpened': isWeb() && isMobileBrowser(),
+        'p018Notice': false,
+        'restoredLeaves': [firstPage.name, nextPage.name],
+      };
       expect(tester.takeException(), isNull);
     },
   );
