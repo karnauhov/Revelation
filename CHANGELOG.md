@@ -2,7 +2,7 @@
 
 All notable changes to this application will be documented here.
 
-## [1.0.9] - Unreleased
+## [1.0.9](https://github.com/karnauhov/Revelation/releases/tag/v1.0.9%2B182) - 02.01.27
 
 ### Added
 
